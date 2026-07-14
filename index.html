@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hold Trainer — VOR & GPS Holding Pattern Practice</title>
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0c0e11">
+<meta name="description" content="A rotating-card heading indicator holding-pattern trainer, plus an About Holding reference and step-by-step entry builder.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hold Trainer">
+<style>
+  :root{
+    --font-display: 'Arial Narrow', 'Helvetica Neue Condensed', Impact, Arial, sans-serif;
+    --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'Courier New', monospace;
+    --panel:#14181c;
+    --panel-2:#1b2026;
+    --bezel:#0c0e11;
+    --ink:#e7e4da;
+    --ink-dim:#8b93a0;
+    --amber:#ffb020;
+    --teal:#4fd1c5;
+    --teal-dim:#2a6a66;
+    --line:#2a3138;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:radial-gradient(ellipse at 50% -10%, #1a2128 0%, #0a0d10 60%);
+    color:var(--ink);
+    font-family:var(--font-display);
+    min-height:100vh;
+    padding:10px 8px 12px;
+  }
+  .wrap{max-width:600px;margin:0 auto;}
+
+  header{margin-bottom:8px;text-align:center;}
+  header .eyebrow{font-family:var(--font-mono);font-size:10px;letter-spacing:.22em;color:var(--teal);text-transform:uppercase;}
+  header h1{font-size:19px;font-weight:700;letter-spacing:.03em;margin:2px 0 0;text-transform:uppercase;}
+  header p{margin:1px 0 0;color:var(--ink-dim);font-size:11px;}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 11px;margin-bottom:8px;}
+
+  .clearance-label{font-family:var(--font-mono);font-size:9px;letter-spacing:.16em;color:var(--ink-dim);text-transform:uppercase;margin-bottom:3px;}
+  .clearance-text{font-size:13px;line-height:1.35;}
+  .clearance-text b{color:var(--amber);}
+  .clearance-text .atc{display:block;margin-top:5px;padding-top:5px;border-top:1px dashed var(--line);color:var(--teal);font-style:italic;}
+
+  .readouts{display:flex;gap:6px;margin-bottom:8px;}
+  .readout{flex:1;background:#000;border:1px solid var(--line);border-radius:6px;padding:4px 6px;text-align:center;}
+  .readout .r-label{font-family:var(--font-mono);font-size:8px;color:var(--ink-dim);letter-spacing:.12em;}
+  .readout .r-val{font-family:var(--font-mono);font-size:15px;color:var(--amber);font-weight:700;letter-spacing:.05em;}
+
+  .panel-label{font-family:var(--font-mono);font-size:9px;letter-spacing:.16em;color:var(--ink-dim);text-transform:uppercase;margin:0 2px 3px;display:flex;justify-content:space-between;}
+  .panel-label span.tag{color:var(--teal);}
+
+  .instrument-frame{
+    background:var(--bezel);border-radius:14px;padding:6px;
+    box-shadow: inset 0 0 0 3px #2a2f34, inset 0 0 20px rgba(0,0,0,.6), 0 6px 16px rgba(0,0,0,.5);
+    margin:0 auto 8px;
+    max-width:380px;
+  }
+  svg{display:block;width:100%;height:auto;}
+
+  .btn-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;}
+  button{
+    font-family:var(--font-display);font-size:12px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;
+    border-radius:6px;border:1px solid var(--line);padding:7px 10px;cursor:pointer;flex:1;
+    background:var(--panel-2);color:var(--ink);
+    transition:background .15s ease, border-color .15s ease, transform .05s ease;
+  }
+  button:active{transform:scale(0.97);}
+  button:hover{border-color:#454e57;}
+  button:disabled{opacity:.35;cursor:not-allowed;}
+  button.primary{background:var(--teal-dim);border-color:var(--teal);color:#eafffb;}
+  button.ghost{background:transparent;}
+
+  .step-panel{min-height:0;}
+  .step-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px;}
+  .step-head .step-title{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-dim);font-family:var(--font-mono);}
+  .step-head .step-count{font-size:10px;color:var(--ink-dim);font-family:var(--font-mono);}
+  .step-text{font-size:13px;line-height:1.35;color:var(--ink);}
+  .step-text.empty{color:var(--ink-dim);font-style:italic;}
+
+  .entry-choice{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);display:none;}
+  .entry-choice.show{display:block;}
+  .entry-choice .ec-label{font-family:var(--font-mono);font-size:9px;letter-spacing:.12em;color:var(--ink-dim);text-transform:uppercase;margin-bottom:6px;}
+  .ec-btns{display:flex;gap:6px;}
+  .ec-btn{
+    flex:1;border-radius:7px;border:1px solid var(--line);background:var(--panel-2);
+    padding:7px 8px;text-align:left;cursor:pointer;color:var(--ink);
+  }
+  .ec-btn .ec-name{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;}
+  .ec-btn .ec-sub{font-size:10px;color:var(--ink-dim);margin-top:1px;}
+  .ec-btn.selected{border-color:var(--teal);background:var(--teal-dim);}
+  .ec-btn.selected .ec-sub{color:#cdfff9;}
+  .ec-note{margin-top:6px;font-size:11px;color:var(--ink-dim);line-height:1.3;}
+
+  @media (prefers-reduced-motion: reduce){ * { transition:none !important; } }
+
+  /* ---------- tabs ---------- */
+  .tabnav{display:flex;gap:6px;margin-bottom:14px;}
+  .tab-btn{
+    flex:1;font-family:var(--font-display);font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--panel-2);color:var(--ink-dim);cursor:pointer;
+  }
+  .tab-btn.active{background:var(--teal-dim);border-color:var(--teal);color:#eafffb;}
+
+  /* ---------- About Holding: relaxed reading layout ---------- */
+  .about-intro{font-size:14px;line-height:1.6;color:var(--ink-dim);margin-bottom:16px;}
+  .acc{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden;background:var(--panel);}
+  .acc-head{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+    padding:14px 16px;cursor:pointer;user-select:none;
+  }
+  .acc-head:hover{background:var(--panel-2);}
+  .acc-title{font-size:15px;font-weight:700;letter-spacing:.01em;}
+  .acc-sub{font-size:11px;color:var(--ink-dim);font-family:var(--font-mono);margin-top:2px;}
+  .acc-chevron{font-size:14px;color:var(--teal);transition:transform .2s ease;flex-shrink:0;}
+  .acc.open .acc-chevron{transform:rotate(90deg);}
+  .acc-body{display:none;padding:0 16px 18px;font-size:14px;line-height:1.65;}
+  .acc.open .acc-body{display:block;}
+  .acc-body h4{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin:16px 0 6px;}
+  .acc-body h4:first-child{margin-top:0;}
+  .acc-body ul{margin:6px 0 10px;padding-left:20px;}
+  .acc-body li{margin-bottom:5px;}
+  .acc-body p{margin:0 0 10px;}
+  .acc-body table{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:13px;}
+  .acc-body th,.acc-body td{border:1px solid var(--line);padding:7px 8px;text-align:left;}
+  .acc-body th{background:var(--panel-2);color:var(--ink-dim);font-weight:600;font-size:11px;text-transform:uppercase;}
+  .acc-note{background:#000;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:10px 0;font-size:13px;color:var(--ink-dim);}
+  .acc-note b{color:var(--amber);}
+
+  .pill-row{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;}
+  .pill{
+    flex:1;min-width:90px;padding:8px 10px;border-radius:20px;border:1px solid var(--line);
+    background:var(--panel-2);color:var(--ink);font-size:12px;font-weight:700;text-align:center;
+    letter-spacing:.03em;text-transform:uppercase;cursor:pointer;
+  }
+  .pill.selected{background:var(--teal-dim);border-color:var(--teal);color:#eafffb;}
+
+  .demo-frame{background:var(--bezel);border-radius:14px;padding:8px;margin:10px auto;max-width:320px;
+    box-shadow: inset 0 0 0 3px #2a2f34, inset 0 0 20px rgba(0,0,0,.6);}
+
+  .calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;}
+  .calc-field label{display:block;font-size:11px;color:var(--ink-dim);margin-bottom:3px;}
+  .calc-field input{
+    width:100%;background:#000;border:1px solid var(--line);border-radius:6px;color:var(--ink);
+    font-family:var(--font-mono);font-size:14px;padding:7px 8px;
+  }
+  .calc-result{background:#000;border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:10px;text-align:center;}
+  .calc-result .cr-val{font-family:var(--font-mono);font-size:26px;font-weight:700;}
+  .calc-result .cr-label{font-size:11px;color:var(--ink-dim);letter-spacing:.1em;text-transform:uppercase;margin-top:3px;}
+  .calc-result .cr-note{font-size:12px;margin-top:8px;line-height:1.4;}
+  .status-good{color:#5fe0a0;}
+  .status-warn{color:var(--amber);}
+  .status-bad{color:#ff6b6b;}
+
+  .sector-diagrams{display:flex;gap:10px;margin:10px 0;}
+  .sector-diagram-box{flex:1;text-align:center;}
+  .sector-diagram-caption{font-size:11px;color:var(--ink-dim);margin-top:4px;font-family:var(--font-mono);letter-spacing:.04em;}
+
+  .quiz-q{border-top:1px solid var(--line);padding-top:12px;margin-top:12px;}
+  .quiz-q:first-child{border-top:none;padding-top:0;margin-top:0;}
+  .quiz-q p{font-weight:600;margin-bottom:8px;}
+  .quiz-opt{
+    display:block;width:100%;text-align:left;padding:8px 10px;margin-bottom:6px;border-radius:7px;
+    border:1px solid var(--line);background:var(--panel-2);color:var(--ink);font-size:13px;cursor:pointer;
+    font-family:var(--font-display);
+  }
+  .quiz-opt.correct{border-color:#5fe0a0;background:rgba(95,224,160,0.15);}
+  .quiz-opt.incorrect{border-color:#ff6b6b;background:rgba(255,107,107,0.15);}
+  .quiz-opt:disabled{cursor:default;}
+  .quiz-score{position:sticky;top:0;background:var(--bezel);border:1px solid var(--line);border-radius:8px;
+    padding:8px 12px;text-align:center;font-family:var(--font-mono);margin-bottom:12px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Instrument Procedures</div>
+    <h1>Hold Trainer</h1>
+  </header>
+
+  <div class="tabnav">
+    <button class="tab-btn active" id="tabBtnAbout">About Holding</button>
+    <button class="tab-btn" id="tabBtnPractice">Holding Practice</button>
+  </div>
+
+<div id="tabPractice" class="tabpanel" style="display:none;">
+  <div class="card">
+    <div class="clearance-label">Scenario</div>
+    <div class="clearance-text" id="clearanceText"></div>
+  </div>
+
+  <div class="readouts">
+    <div class="readout"><div class="r-label">HDG</div><div class="r-val" id="hdgReadout">—</div></div>
+    <div class="readout"><div class="r-label">FIX</div><div class="r-val" id="vorReadout">—</div></div>
+    <div class="readout"><div class="r-label">EFC</div><div class="r-val" id="efcReadout">—</div></div>
+  </div>
+
+  <div class="btn-row">
+    <button class="primary" id="btnNew">New Scenario</button>
+  </div>
+
+  <div class="panel-label">Heading Indicator <span class="tag">rotating card</span></div>
+  <div class="instrument-frame">
+    <svg id="hi" viewBox="0 0 400 400"></svg>
+  </div>
+
+  <div class="card step-panel">
+    <div class="step-head">
+      <div class="step-title">Fly the hold</div>
+      <div class="step-count" id="stepCount">Step 0 / 7</div>
+    </div>
+    <div class="step-text empty" id="stepText">Press "Next Step" to begin — first, work out the entry yourself.</div>
+
+    <div class="entry-choice" id="entryChoice">
+      <div class="ec-label">How would you like to enter?</div>
+      <div class="ec-btns">
+        <button class="ec-btn" id="ecTextbook"></button>
+        <button class="ec-btn" id="ecAlt"></button>
+      </div>
+      <div class="ec-note" id="ecNote"></div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="ghost" id="btnPrev">◀ Prev</button>
+    <button class="ghost" id="btnPlay">▶ Play</button>
+    <button class="ghost" id="btnNext">Next ▶</button>
+    <button class="ghost" id="btnReset">↺ Reset</button>
+  </div>
+</div>
+
+<div id="tabAbout" class="tabpanel">
+  <p class="about-intro">A working reference for holding: why ATC (or you) might ask for it, how to check whether you can afford it, the three entries, timing, wind, speed limits, and the flow to keep it all straight. Tap a section to open it.</p>
+
+  <div class="acc" data-acc="why">
+    <div class="acc-head" onclick="toggleAcc(this)">
+      <div><div class="acc-title">Why Do We Hold?</div><div class="acc-sub">ATC-initiated &amp; pilot-initiated</div></div>
+      <div class="acc-chevron">▶</div>
+    </div>
+    <div class="acc-body">
+      <h4>ATC-Initiated</h4>
+      <ul>
+        <li>Weather below minimums at the destination</li>
+        <li>Runway closure</li>
+        <li>A busy arrival/departure bank — more airplanes than the airport can land right now</li>
+        <li>A contaminated or disabled runway</li>
+        <li>Spacing behind a preceding aircraft, or wake turbulence separation</li>
+        <li>A NAVAID or approach procedure temporarily out of service</li>
+        <li>Restricted airspace — VIP movement, military activity, and similar</li>
+      </ul>
+      <h4>Pilot-Initiated</h4>
+      <ul>
+        <li>Preparing for an approach — briefing, checklists, getting the airplane configured</li>
+        <li>Handling an in-flight emergency or abnormal situation</li>
+        <li>Briefing passengers or crew</li>
+        <li>Waiting out a cell or area of weather rather than deviating around it</li>
+        <li>Buying time when a hold burns less fuel than extended vectors would</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="acc" data-acc="fuel">
+    <div class="acc-head" onclick="toggleAcc(this)">
+      <div><div class="acc-title">Fuel: The B-A-R Check</div><div class="acc-sub">Burn · Alternate · Reserve</div></div>
+      <div class="acc-chevron">▶</div>
+    </div>
+    <div class="acc-body">
+      <p>Before you accept a holding clearance — or even think hard about it — work out whether you can actually afford it. You may not have enough fuel to hold for one lap, let alone until an EFC time 20–30 minutes out.</p>
+      <p><b style="color:var(--amber)">B-A-R</b> is the fuel you protect no matter what:</p>
+      <ul>
+        <li><b>B — Burn</b> from the holding fix to where you intend to land</li>
+        <li><b>A — Alternate</b> fuel, in case you have to go missed and divert</li>
+        <li><b>R — Reserve</b>, the fuel you never plan to touch</li>
+      </ul>
+      <p>Add those three together, compare against what's actually in the tanks, and whatever's left over is how long you can hold — if any.</p>
+      <div class="calc-grid">
+        <div class="calc-field"><label>Fuel on board (min)</label><input type="number" id="barFOB" value="120"></div>
+        <div class="calc-field"><label>Burn to destination (min)</label><input type="number" id="barBurn" value="20"></div>
+        <div class="calc-field"><label>Alternate fuel (min)</label><input type="number" id="barAlt" value="25"></div>
+        <div class="calc-field"><label>Reserve (min)</label><input type="number" id="barRes" value="45"></div>
+      </div>
+      <div class="pill-row">
+        <div class="pill" onclick="loadBarScenario('comfortable')">Comfortable</div>
+        <div class="pill" onclick="loadBarScenario('tight')">Tight</div>
+        <div class="pill" onclick="loadBarScenario('cant')">Can't Hold</div>
+      </div>
+      <div class="calc-result" id="barResult"></div>
+    </div>
+  </div>
+
+  <div class="acc" data-acc="entries">
+    <div class="acc-head" onclick="toggleAcc(this)">
+      <div><div class="acc-title">The Three Entries</div><div class="acc-sub">Direct · Teardrop · Parallel</div></div>
+      <div class="acc-chevron">▶</div>
+    </div>
+    <div class="acc-body">
+      <p>Every entry sector is measured by where the outbound course falls relative to your nose as you cross the fix. The three sectors are:</p>
+      <ul>
+        <li><b style="color:var(--amber)">Teardrop</b> — outbound course falls between 0°–70° relative to your nose (right turns), or 290°–360° (left turns)</li>
+        <li><b style="color:var(--teal)">Direct</b> — outbound course falls between 70°–250° relative to your nose (right turns), or 110°–290° (left turns)</li>
+        <li><b style="color:#e7e4da">Parallel</b> — outbound course falls between 250°–360° relative to your nose (right turns), or 0°–110° (left turns)</li>
+      </ul>
+      <div class="sector-diagrams">
+        <div class="sector-diagram-box">
+          <div id="sectorDiagramRight"></div>
+          <div class="sector-diagram-caption">Right Turns (Standard)</div>
+        </div>
+        <div class="sector-diagram-box">
+          <div id="sectorDiagramLeft"></div>
+          <div class="sector-diagram-caption">Left Turns (Nonstandard)</div>
+        </div>
+      </div>
+      <p>Pick a turn direction and an entry, then step through how the pattern gets built.</p>
+      <div class="pill-row">
+        <div class="pill selected" id="demoPillR" onclick="selectDemoTurn('R')">Right Turns</div>
+        <div class="pill" id="demoPillL" onclick="selectDemoTurn('L')">Left Turns</div>
+      </div>
+      <div class="pill-row">
+        <div class="pill selected" id="demoPillDirect" onclick="selectDemoEntry('Direct')">Direct</div>
+        <div class="pill" id="demoPillTeardrop" onclick="selectDemoEntry('Teardrop')">Teardrop</div>
+        <div class="pill" id="demoPillParallel" onclick="selectDemoEntry('Parallel')">Parallel</div>
+      </div>
+      <div class="acc-note" id="demoScenarioText" style="font-size:14px;"></div>
+      <div class="demo-frame"><svg id="aboutHi" viewBox="0 0 400 400"></svg></div>
+      <div class="acc-note" id="demoNote">Press "Next Step" to start building the pattern.</div>
+      <div class="pill-row">
+        <button class="ghost" id="demoBtnBack" style="flex:1;" onclick="demoStepBack()">◀ Back</button>
+        <button class="primary" id="demoBtnNext" style="flex:2;" onclick="advanceDemoStep()">Next Step ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="acc" data-acc="timing">
+    <div class="acc-head" onclick="toggleAcc(this)">
+      <div><div class="acc-title">Standard Timing &amp; Leg Length</div><div class="acc-sub">The goal is a 1-minute inbound</div></div>
+      <div class="acc-chevron">▶</div>
+    </div>
+    <div class="acc-body">
+      <p>The whole point of timing a hold is to make the <b style="color:var(--teal)">inbound</b> leg last 1 minute — 1.5 minutes above 14,000' MSL.</p>
+      <ul>
+        <li>Fly the <b>first outbound leg</b> at the standard time (1 min, or 1.5 above 14,000').</li>
+        <li>Time the actual inbound leg that follows. Short of a minute? Lengthen the next outbound leg by the difference. Ran long? Shorten the next outbound leg.</li>
+        <li>Repeat each lap, adjusting outbound to chase a 1-minute inbound.</li>
+      </ul>
+      <div class="acc-note">Example: inbound only took 0:45 → add 15 seconds to the next outbound (fly it 1:15). Inbound took 1:20 → trim the next outbound to 0:40.</div>
+      <p>Legs can also be defined by <b>distance</b> instead of time — common with DME or RNAV holds, e.g. "10 mile legs." When a leg length is charted or assigned in miles, fly that distance instead of timing it.</p>
+    </div>
+  </div>
+
+  <div class="acc" data-acc="wind">
+    <div class="acc-head" onclick="toggleAcc(this)">
+      <div><div class="acc-title">Wind Correction</div><div class="acc-sub">Triple the outbound crab</div></div>
+      <div class="acc-chevron">▶</div>
+    </div>
+    <div class="acc-body">
+      <p>You spend twice as long turning outbound as you spend correcting inbound — two standard-rate turns adding up to roughly two extra minutes of drift. To compensate, triple whatever wind correction angle you're carrying inbound and apply it outbound, crabbed toward the wind.</p>
+      <div class="calc-grid" style="grid-template-columns:1fr;">
+        <div class="calc-field"><label>Inbound wind correction (°)</label><input type="number" id="windInbound" value="10" min="0" max="45"></div>
+      </div>
+      <div class="calc-result" id="windResult"></div>
+    </div>
+  </div>
+
+  <div class="acc" data-acc="speed">
+    <div class="acc-head" onclick="toggleAcc(this)">
+      <div><div class="acc-title">Maximum Holding Speeds</div><div class="acc-sub">AIM 5-3-8</div></div>
+      <div class="acc-chevron">▶</div>
+    </div>
+    <div class="acc-body">
+      <table>
+        <tr><th>Altitude</th><th>Max KIAS</th></tr>
+        <tr><td>MHA – 6,000' MSL</td><td>200</td></tr>
+        <tr><td>6,001' – 14,000' MSL</td><td>230</td></tr>
+        <tr><td>Above 14,000' MSL</td><td>265</td></tr>
+      </table>
+      <p>A charted hold can restrict this further — printed in parentheses right on the plate, e.g. <b style="color:var(--amber)">(175)</b> — and that number always wins over the standard tiers.</p>
+      <p>If you're faster than the limit approaching the fix, start slowing <b>3 minutes out</b> so you cross the fix at or below max holding speed.</p>
+    </div>
+  </div>
+
+  <div class="acc" data-acc="fivets">
+    <div class="acc-head" onclick="toggleAcc(this)">
+      <div><div class="acc-title">The Five T's</div><div class="acc-sub">The flow at the fix, every time</div></div>
+      <div class="acc-chevron">▶</div>
+    </div>
+    <div class="acc-body">
+      <ul>
+        <li><b>Turn</b> — start the turn (entry or pattern) using whichever direction requires the shallower bank.</li>
+        <li><b>Time</b> — note the time; start your leg timer wings-level outbound, or abeam the station.</li>
+        <li><b>Twist</b> — set the inbound course on the OBS/HSI.</li>
+        <li><b>Throttle</b> — slow to (or maintain) max holding speed.</li>
+        <li><b>Talk</b> — report as required.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="acc" data-acc="comm">
+    <div class="acc-head" onclick="toggleAcc(this)">
+      <div><div class="acc-title">Communication &amp; Lost Comm</div><div class="acc-sub">What ATC needs to hear — and the fallback if they can't</div></div>
+      <div class="acc-chevron">▶</div>
+    </div>
+    <div class="acc-body">
+      <h4>Required Reports</h4>
+      <ul>
+        <li>Time and altitude reaching the holding fix / clearance limit, if not radar monitored</li>
+        <li>Leaving the clearance limit</li>
+        <li>Any time your leg length or airspeed changes from what you last told ATC</li>
+      </ul>
+      <h4>Lost Comm</h4>
+      <p>If you lose two-way radio while holding, 14 CFR 91.185 says: leave the holding fix at your EFC time. If you were never given one, leave as close as possible to your original ETA. This is exactly why EFC matters even when fuel isn't tight — it's your fallback plan if the radios go quiet.</p>
+    </div>
+  </div>
+
+  <div class="acc" data-acc="quiz">
+    <div class="acc-head" onclick="toggleAcc(this)">
+      <div><div class="acc-title">Knowledge Check</div><div class="acc-sub" id="quizSub">8 questions</div></div>
+      <div class="acc-chevron">▶</div>
+    </div>
+    <div class="acc-body">
+      <div class="quiz-score" id="quizScore">Score: 0 / 8</div>
+      <div id="quizContainer"></div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+// ============================================================
+// geometry helpers
+// ============================================================
+const CX=200, CY=200, ROSE_R=170;
+const HI_ANCHOR = {x:CX, y:CY};
+const toRad = d => d*Math.PI/180;
+const dir0 = deg => ({x:Math.sin(toRad(deg)), y:-Math.cos(toRad(deg))});
+let CARD_HEADING = 0; // live offset for the HI's rotating dial
+const dir = deg => dir0(deg - CARD_HEADING);
+const rotCW = v => ({x:-v.y, y:v.x});
+const rotCCW = v => ({x:v.y, y:-v.x});
+const add = (a,b) => ({x:a.x+b.x, y:a.y+b.y});
+const sub = (a,b) => ({x:a.x-b.x, y:a.y-b.y});
+const scale = (v,s) => ({x:v.x*s, y:v.y*s});
+const pad3 = n => String(((n%360)+360)%360).padStart(3,'0');
+const pad2 = n => String(n).padStart(2,'0');
+const norm360 = n => ((n%360)+360)%360;
+
+// rotate a vector by thetaDeg using the same compass-clockwise convention as dir0
+function rotateVec(v, thetaDeg){
+  const t = toRad(thetaDeg);
+  const c = Math.cos(t), s = Math.sin(t);
+  return {x: v.x*c - v.y*s, y: v.x*s + v.y*c};
+}
+// heading-up projection: worldPt -> screen point, given where the plane
+// currently is (planeWorldPos), which way it's pointed (currentHeading),
+// and which fixed screen point the plane itself sits at (anchor).
+function worldToScreen(worldPt, planeWorldPos, currentHeading, anchor){
+  const rel = sub(worldPt, planeWorldPos);
+  const rotated = rotateVec(rel, -currentHeading);
+  return add(anchor, rotated);
+}
+
+function dirOff(deg, offset){ return dir0(deg-offset); }
+function sideVecOff(headingDeg, turnDir, offset){
+  const d = dirOff(headingDeg, offset);
+  return turnDir==='R' ? rotCW(d) : rotCCW(d);
+}
+function turnArcPointsOff(startPos, headingA, headingB, turnDir, r, offset, steps=28){
+  const center = add(startPos, scale(sideVecOff(headingA,turnDir,offset), r));
+  const dstep = turnDir==='R' ? 1 : -1;
+  const pts=[];
+  for(let i=0;i<=steps;i++){
+    const theta = headingA + dstep*180*(i/steps);
+    pts.push(add(center, scale(sideVecOff(theta,turnDir,offset), -r)));
+  }
+  return {points:pts, center};
+}
+function ptsToPath(pts){ return "M "+pts.map(p=>p.x.toFixed(1)+" "+p.y.toFixed(1)).join(" L "); }
+
+const LEG=95, TR=25;
+function buildRacetrackOff(radial, turnDir, offset){
+  const Co = radial, Ci = (radial+180)%360;
+  const fix = {x:CX,y:CY};
+  const outboundDir = dirOff(Co, offset);
+  const near = turnArcPointsOff(fix, Ci, Co, turnDir, TR, offset);
+  const nearEnd = near.points[near.points.length-1];
+  const farStart = add(nearEnd, scale(outboundDir, LEG));
+  const far = turnArcPointsOff(farStart, Co, Ci, turnDir, TR, offset);
+  const farEnd = far.points[far.points.length-1];
+  return {fix, Ci, Co, near, nearEnd, farStart, far, farEnd};
+}
+
+const APPROACH_LEN = ROSE_R-14;
+const NEAR_LEN = Math.PI*TR;
+const OUT_LEN = LEG;
+const FAR_LEN = Math.PI*TR;
+const IN_LEN = LEG;
+
+// ============================================================
+// entry-type determination (FAA AIM 5-3-8)
+// sector widths: Teardrop 70°, Direct 180°, Parallel 110°
+// ============================================================
+function computeEntry(scenario){
+  const T = scenario.heading, Co = scenario.Co, D = scenario.turnDir;
+  const delta = D==='R' ? norm360(Co-T) : norm360(T-Co);
+  let type;
+  if(delta>0 && delta<70) type='Teardrop';
+  else if(delta>=70 && delta<250) type='Direct';
+  else type='Parallel';
+  // nearest neighboring sector = the practical, "close enough" alternative
+  const d0 = Math.min(delta, 360-delta);
+  const d70 = Math.abs(delta-70);
+  const d250 = Math.abs(delta-250);
+  const nearest = Math.min(d0,d70,d250);
+  let alt;
+  if(nearest===d0) alt = (type==='Teardrop') ? 'Parallel' : 'Teardrop';
+  else if(nearest===d70) alt = (type==='Teardrop') ? 'Direct' : 'Teardrop';
+  else alt = (type==='Parallel') ? 'Direct' : 'Parallel';
+  if(alt===type) alt = type==='Direct' ? 'Teardrop' : 'Direct'; // safety fallback
+  return {type, delta, alt};
+}
+
+function entryBlurb(type, s){
+  const tw = s.turnDir==='R' ? 'RIGHT' : 'LEFT';
+  if(type==='Direct') return `Cross the fix and turn ${tw} straight onto the outbound heading — no extra maneuvering needed.`;
+  if(type==='Teardrop'){
+    const td = s.turnDir==='R' ? norm360(s.Co-30) : norm360(s.Co+30);
+    return `Cross the fix, turn onto heading ${pad3(td)}° (30° off outbound — LARS: left turns add, right turns subtract), track that ~1 minute, then turn ${tw} to intercept the inbound course.`;
+  }
+  return `Cross the fix, parallel the inbound course (heading ${pad3(s.Ci)}°) on the non-holding side ~1 minute, then turn ${tw} through more than 180° to intercept the inbound course.`;
+}
+
+// ============================================================
+// scenario
+// ============================================================
+const IDENTS = ['OGD','TCH','ELN','BCE','BOI','RIW','MLD','JAC','PIH'];
+const GPS_FIXES = ['RAAMZ','KELSO','DRAKO','FENIX','JUNNO','PRINN','WOBLE','HAZZY','TUKON','LEMEE'];
+const OCTANTS = ['N','NE','E','SE','S','SW','W','NW'];
+const randStep10 = () => Math.floor(Math.random()*36)*10;
+const randInt = (a,b) => a+Math.floor(Math.random()*(b-a+1));
+const quadrantName = radial => OCTANTS[Math.round(radial/45)%8];
+function computeEFC(minAhead){
+  const d = new Date(Date.now()+minAhead*60000);
+  return pad2(d.getUTCHours())+pad2(d.getUTCMinutes());
+}
+// A GPS/RNAV hold is defined by the bearing TO the station (i.e. the inbound
+// course, Ci) rather than a radial (the outbound course, Co) — but it's the
+// exact same geometry either way. We always generate/fly using radial->Co
+// internally; a GPS-fix scenario is just the reciprocal presented as the
+// "given" number, per the user's instruction to reuse the VOR method as-is.
+function fixLabel(s){ return s.fixType==='VOR' ? `${s.ident} VOR` : `${s.ident} fix`; }
+function atcFixPhrase(s){ return s.fixType==='VOR' ? `the ${s.ident} VOR` : s.ident; }
+function givenPhrase(s){
+  return s.fixType==='VOR' ? `${pad3(s.radial)}° radial` : `${pad3(s.Ci)}° bearing to the station`;
+}
+
+let scenario=null, stepIndex=-1, prevStepIndex=-1, playTimer=null;
+let flying=false, flyDistance=0, flyLastTs=null, flyRAF=null;
+
+// Weighted entry-type selection: pick the radial/turn direction first, then
+// choose a present heading that lands the aircraft in a specific entry
+// sector — 25% Direct, 75% split between Teardrop and Parallel — rather
+// than letting a fully random heading fall wherever it happens to.
+const TEARDROP_DELTAS = [10,20,30,40,50,60];
+const DIRECT_DELTAS   = [80,90,100,110,120,130,140,150,160,170,180,190,200,210,220,230,240];
+const PARALLEL_DELTAS = [260,270,280,290,300,310,320,330,340,350];
+function pickWeightedEntryType(){
+  const r = Math.random();
+  if(r < 0.25) return 'Direct';
+  return r < 0.625 ? 'Teardrop' : 'Parallel';
+}
+function pickFrom(arr){ return arr[randInt(0,arr.length-1)]; }
+function headingForEntry(Co, turnDir, targetType){
+  const pool = targetType==='Direct' ? DIRECT_DELTAS : targetType==='Teardrop' ? TEARDROP_DELTAS : PARALLEL_DELTAS;
+  const delta = pickFrom(pool);
+  return turnDir==='R' ? norm360(Co-delta) : norm360(Co+delta);
+}
+
+function newScenario(){
+  stopFlying();
+  const radial = randStep10();
+  const turnDir = Math.random()<0.5 ? 'L':'R';
+  const Co = radial, Ci=(radial+180)%360;
+  const targetType = pickWeightedEntryType();
+  const heading = headingForEntry(Co, turnDir, targetType);
+  const fixType = Math.random()<0.5 ? 'VOR' : 'GPS';
+  const ident = fixType==='VOR' ? IDENTS[randInt(0,IDENTS.length-1)] : GPS_FIXES[randInt(0,GPS_FIXES.length-1)];
+  const efc = computeEFC(randInt(8,25));
+  scenario = {heading, radial, turnDir, ident, fixType, efc, Co, Ci, quadrant:quadrantName(radial), chosenEntry:null};
+  scenario.rt = buildRacetrackOff(radial, turnDir, 0); // true world frame
+  scenario.entry = computeEntry(scenario);
+  stepIndex=-1; prevStepIndex=-1;
+  stopPlay();
+  render();
+}
+
+const TOTAL_STEPS = 7;
+function buildSteps(s){
+  const tw = s.turnDir==='R' ? 'RIGHT' : 'LEFT';
+  const fl = fixLabel(s), gp = givenPhrase(s);
+  return [
+    `ENTRY: textbook ${s.entry.type.toUpperCase()}. Here's the complete pattern — it sits on the ${s.quadrant} side of the ${fl}, on the ${gp}. Choose how you'd actually like to enter it below. Rule of thumb: your first turn at the fix should always swing you toward the cardinal direction you were cleared to hold. In this case you are cleared to hold ${s.quadrant}, so your first turn should be approximately ${s.quadrant}.`,
+    `Trace your inbound track from present position up to the ${fl}, then circle the fix — that's your pivot point.`,
+    `Inbound leg (chevron shows direction of flight into the fix) — course ${pad3(s.Ci)}°.`,
+    `At the fix, turn ${tw}. This establishes which side of the course line the whole pattern sits on.`,
+    `Outbound leg (chevron shows direction of flight away from the fix) — heading ${pad3(s.Co)}°, flown for about 1 minute.`,
+    `Turn ${tw} again to roll out on the inbound course, ${pad3(s.Ci)}°, and re-cross the fix.`,
+    `Watch it fly: rotating card on the heading indicator, pattern held steady at center. Expect further clearance at ${s.efc}Z.`
+  ];
+}
+
+// ============================================================
+// shared small drawing pieces
+// ============================================================
+function chevronMarkup(pos, compassHeading, referenceHeading, color, size){
+  const angle = norm360(compassHeading - referenceHeading);
+  const sz = size||7;
+  return `<g transform="translate(${pos.x.toFixed(1)},${pos.y.toFixed(1)}) rotate(${angle.toFixed(1)})">
+    <polygon points="0,${-sz} ${-sz*0.85},${sz*0.6} 0,${sz*0.15} ${sz*0.85},${sz*0.6}" fill="${color}"/>
+  </g>`;
+}
+function midpoint(a,b){ return {x:(a.x+b.x)/2, y:(a.y+b.y)/2}; }
+
+// ============================================================
+// clearance / readouts
+// ============================================================
+function renderClearance(s){
+  const gp = givenPhrase(s);
+  document.getElementById('clearanceText').innerHTML =
+    `Present heading <b>${pad3(s.heading)}°</b>, direct to <b>${atcFixPhrase(s)}</b>.
+     <span class="atc">"Hold ${s.quadrant} of ${atcFixPhrase(s)} on the ${gp}.
+     ${s.turnDir==='R'?'Right':'Left'} turns. Expect further clearance at ${s.efc} Zulu."</span>`;
+}
+function updateReadouts(headingForDisplay){
+  document.getElementById('hdgReadout').textContent = pad3(Math.round(headingForDisplay))+'°';
+  document.getElementById('vorReadout').textContent = scenario.ident;
+  document.getElementById('efcReadout').textContent = scenario.efc+'Z';
+}
+
+// ============================================================
+// HEADING INDICATOR (rotating card) — unchanged mechanics
+// ============================================================
+function hiBezelAndTicks(cardHeading){
+  let out='';
+  for(let deg=0; deg<360; deg+=10){
+    const major = deg%30===0;
+    const p1 = add({x:CX,y:CY}, scale(dirOff(deg,cardHeading), ROSE_R));
+    const p2 = add({x:CX,y:CY}, scale(dirOff(deg,cardHeading), ROSE_R-(major?16:8)));
+    out += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}"
+      stroke="${major?'#c9c6ba':'#6b7178'}" stroke-width="${major?1.6:1}"/>`;
+    if(major){
+      const lp = add({x:CX,y:CY}, scale(dirOff(deg,cardHeading), ROSE_R-30));
+      let label = deg===0?'N':deg===90?'E':deg===180?'S':deg===270?'W':String(deg/10).padStart(2,'0');
+      out += `<text x="${lp.x.toFixed(1)}" y="${lp.y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle"
+        font-family="ui-monospace, Courier New, monospace" font-size="${deg%90===0?15:12}"
+        fill="${deg%90===0?'#ffb020':'#c9c6ba'}" font-weight="${deg%90===0?'700':'500'}">${label}</text>`;
+    }
+  }
+  out = `<circle cx="${CX}" cy="${CY}" r="${ROSE_R+8}" fill="#1d2329" stroke="#333a41" stroke-width="2"/>
+         <circle cx="${CX}" cy="${CY}" r="${ROSE_R}" fill="none" stroke="#3a4149" stroke-width="1"/>` + out;
+  out += `<polygon points="${CX-7},6 ${CX+7},6 ${CX},22" fill="#ffb020" stroke="#0c0e11" stroke-width="1"/>`;
+  return out;
+}
+function anchorMarkup(anchor, ringColor){
+  return `<circle cx="${anchor.x}" cy="${anchor.y}" r="5" fill="none" stroke="${ringColor}" stroke-width="1.5"/>
+          <circle cx="${anchor.x}" cy="${anchor.y}" r="1.6" fill="${ringColor}"/>`;
+}
+function planeAtAnchor(anchor, size){
+  const s = size||13;
+  return `<g transform="translate(${anchor.x},${anchor.y})">
+     <polygon points="0,${-s} ${-s*0.7},${s*0.7} 0,${s*0.3} ${s*0.7},${s*0.7}" fill="#4fd1c5" stroke="#04100e" stroke-width="1.2"/>
+   </g>`;
+}
+// shared circuit drawing: identical math for both displays, just a different
+// fixed anchor point and (for the HI) an extra rotating tick-mark rose drawn
+// underneath. planePos/heading describe where the aircraft currently is in
+// the true world frame; everything else is projected around it. Takes an
+// explicit rt so any scenario's pattern (practice or demo) can be drawn.
+function ghostTrack(rt, planePos, heading, anchor, opacity, strokeWidth, showChevrons){
+  const op = opacity===undefined ? 0.35 : opacity;
+  const sw = strokeWidth===undefined ? 1.6 : strokeWidth;
+  const S = pt => worldToScreen(pt, planePos, heading, anchor);
+  const nearPts = rt.near.points.map(S);
+  const farPts = rt.far.points.map(S);
+  const outA = S(rt.nearEnd), outB = S(rt.farStart);
+  const inA = S(rt.farEnd), inB = S(rt.fix);
+  let out = `<path d="${ptsToPath(nearPts)}" fill="none" stroke="#ffb020" stroke-width="${sw}" stroke-opacity="${op}"/>
+    <path d="${ptsToPath([outA,outB])}" fill="none" stroke="#4fd1c5" stroke-width="${sw}" stroke-opacity="${op}"/>
+    <path d="${ptsToPath(farPts)}" fill="none" stroke="#ffb020" stroke-width="${sw}" stroke-opacity="${op}"/>
+    <path d="${ptsToPath([inA,inB])}" fill="none" stroke="#4fd1c5" stroke-width="${sw}" stroke-opacity="${op}"/>`;
+  if(showChevrons){
+    out += chevronMarkup(midpoint(outA,outB), rt.Co, heading, '#4fd1c5', 8);
+    out += chevronMarkup(midpoint(inA,inB), rt.Ci, heading, '#4fd1c5', 8);
+  }
+  return out;
+}
+function pieceMarkup(S, rt, heading, pieceNum, active, idPrefix){
+  const idAttr = active ? ` id="${idPrefix}-active"` : '';
+  if(pieceNum===1){
+    const approachStartWorld = sub(rt.fix, scale(dir0(scenario.heading), APPROACH_LEN));
+    let out = `<path d="${ptsToPath([S(approachStartWorld), S(rt.fix)])}" fill="none" stroke="#e7e4da" stroke-width="3" stroke-dasharray="5,4" stroke-linecap="round"${idAttr}/>`;
+    out += `<circle cx="${S(rt.fix).x.toFixed(1)}" cy="${S(rt.fix).y.toFixed(1)}" r="8" fill="none" stroke="#ffb020" stroke-width="2"/>`;
+    return out;
+  }
+  if(pieceNum===2){
+    const a=S(rt.farEnd), b=S(rt.fix);
+    return `<path d="${ptsToPath([a,b])}" fill="none" stroke="#4fd1c5" stroke-width="3.2" stroke-linecap="round"${idAttr}/>`
+      + chevronMarkup(midpoint(a,b), rt.Ci, heading, '#4fd1c5', 8);
+  }
+  if(pieceNum===3){
+    const pts = rt.near.points.map(S);
+    return `<path d="${ptsToPath(pts)}" fill="none" stroke="#ffb020" stroke-width="3.2" stroke-linecap="round"${idAttr}/>`;
+  }
+  if(pieceNum===4){
+    const a=S(rt.nearEnd), b=S(rt.farStart);
+    return `<path d="${ptsToPath([a,b])}" fill="none" stroke="#4fd1c5" stroke-width="3.2" stroke-linecap="round"${idAttr}/>`
+      + chevronMarkup(midpoint(a,b), rt.Co, heading, '#4fd1c5', 8);
+  }
+  if(pieceNum===5){
+    const pts = rt.far.points.map(S);
+    return `<path d="${ptsToPath(pts)}" fill="none" stroke="#ffb020" stroke-width="3.2" stroke-linecap="round"${idAttr}/>`;
+  }
+  return '';
+}
+function circuitPiece(planePos, heading, anchor, step, idPrefix){
+  const rt = scenario.rt;
+  const S = pt => worldToScreen(pt, planePos, heading, anchor);
+  let out='';
+  for(let p=1; p<=step; p++){
+    out += pieceMarkup(S, rt, heading, p, p===step, idPrefix);
+  }
+  return out;
+}
+function animateActive(id, duration){
+  const el = document.getElementById(id);
+  if(el && el.getTotalLength){
+    const len=el.getTotalLength();
+    el.style.strokeDasharray=len; el.style.strokeDashoffset=len; el.getBoundingClientRect();
+    requestAnimationFrame(()=>{ el.style.transition=`stroke-dashoffset ${duration||800}ms ease-out`; el.style.strokeDashoffset=0; });
+  }
+}
+
+function renderHIStatic(){
+  CARD_HEADING = scenario.heading;
+  const planePos = scenario.rt.fix; // static reference: sit at the fix while revealing pieces
+  const heading = scenario.heading;
+  const svg = document.getElementById('hi');
+  const showGhost = stepIndex>=0;
+  svg.innerHTML = hiBezelAndTicks(CARD_HEADING)
+    + anchorMarkup(worldToScreen(scenario.rt.fix, planePos, heading, HI_ANCHOR), '#e7e4da')
+    + (showGhost ? ghostTrack(scenario.rt, planePos, heading, HI_ANCHOR, 0.28) : '')
+    + circuitPiece(planePos, heading, HI_ANCHOR, stepIndex, 'hi')
+    + (stepIndex>=1 ? planeAtAnchor(HI_ANCHOR) : '');
+  if(stepIndex>prevStepIndex) animateActive('hi-active');
+}
+function renderHIFlying(planePos, heading){
+  const svg = document.getElementById('hi');
+  const fix = scenario.rt.fix;
+  const planeScreenPos = worldToScreen(planePos, fix, heading, HI_ANCHOR);
+  svg.innerHTML = hiBezelAndTicks(heading)
+    + anchorMarkup(HI_ANCHOR, '#e7e4da')
+    + ghostTrack(scenario.rt, fix, heading, HI_ANCHOR, 0.9, 3.2, true)
+    + planeAtAnchor(planeScreenPos);
+}
+
+// ============================================================
+// entry-choice UI (step 0 only)
+// ============================================================
+function renderEntryChoice(){
+  const box = document.getElementById('entryChoice');
+  if(!scenario || stepIndex!==0){ box.classList.remove('show'); return; }
+  box.classList.add('show');
+  const e = scenario.entry;
+  const tbBtn = document.getElementById('ecTextbook');
+  const altBtn = document.getElementById('ecAlt');
+  tbBtn.innerHTML = `<div class="ec-name">${e.type}</div><div class="ec-sub">Textbook, by the book</div>`;
+  altBtn.innerHTML = `<div class="ec-name">${e.alt}</div><div class="ec-sub">Practical alternative</div>`;
+  tbBtn.classList.toggle('selected', scenario.chosenEntry===e.type);
+  altBtn.classList.toggle('selected', scenario.chosenEntry===e.alt);
+  const note = document.getElementById('ecNote');
+  if(!scenario.chosenEntry){
+    note.textContent = 'The FAA test wants the exact sector. In practice either works as long as you stay on (or close to) the protected side of the pattern — pick one.';
+  } else if(scenario.chosenEntry===e.type){
+    note.textContent = `Good — ${e.type} is the textbook-correct entry for this heading.`;
+  } else {
+    note.textContent = `${e.alt} isn't the textbook answer here, but it's the neighboring sector and stays close to protected airspace — an acceptable real-world call.`;
+  }
+}
+document.getElementById('ecTextbook').addEventListener('click', ()=>{
+  if(!scenario) return; scenario.chosenEntry = scenario.entry.type; renderEntryChoice();
+});
+document.getElementById('ecAlt').addEventListener('click', ()=>{
+  if(!scenario) return; scenario.chosenEntry = scenario.entry.alt; renderEntryChoice();
+});
+
+// ============================================================
+// main render (static/step mode)
+// ============================================================
+function render(){
+  if(!scenario || flying) return;
+  renderClearance(scenario);
+  updateReadouts(scenario.heading);
+  renderHIStatic();
+  renderEntryChoice();
+  prevStepIndex = stepIndex;
+
+  const steps = buildSteps(scenario);
+  const stepTextEl = document.getElementById('stepText');
+  const stepCountEl = document.getElementById('stepCount');
+  if(stepIndex<0){
+    stepTextEl.textContent = 'Press "Next Step" to begin — first, work out the entry yourself.';
+    stepTextEl.classList.add('empty');
+  } else {
+    stepTextEl.textContent = steps[stepIndex];
+    stepTextEl.classList.remove('empty');
+  }
+  stepCountEl.textContent = `Step ${Math.max(stepIndex+1,0)} / ${steps.length}`;
+  document.getElementById('btnPrev').disabled = stepIndex<=-1;
+  document.getElementById('btnNext').disabled = stepIndex>=steps.length-1;
+}
+
+function stopPlay(){
+  if(playTimer){ clearInterval(playTimer); playTimer=null; }
+  document.getElementById('btnPlay').textContent='▶ Play';
+}
+
+// ============================================================
+// dynamic flight (final step) — entry-aware flight plan, synchronized HI + Map
+// ============================================================
+function turnSweepAmount(headingA, headingB, turnDir){
+  return turnDir==='R' ? norm360(headingB-headingA) : norm360(headingA-headingB);
+}
+// evaluate a single segment (straight leg or turn arc) at t in [0,1]
+function evalSegment(seg, t){
+  if(seg.kind==='straight'){
+    return {pos: add(seg.from, scale(sub(seg.to, seg.from), t)), heading: seg.heading};
+  }
+  const center = add(seg.startPos, scale(sideVecOff(seg.headingA, seg.turnDir, 0), seg.r));
+  const dstep = seg.turnDir==='R' ? 1 : -1;
+  const heading = seg.headingA + dstep*seg.sweep*t;
+  const pos = add(center, scale(sideVecOff(heading, seg.turnDir, 0), -seg.r));
+  return {pos, heading: norm360(heading)};
+}
+function evalSequence(segments, s){
+  let acc=0;
+  for(let i=0;i<segments.length;i++){
+    const seg=segments[i];
+    if(s < acc+seg.len || i===segments.length-1){
+      const t = seg.len>1e-6 ? (s-acc)/seg.len : 1;
+      return evalSegment(seg, Math.min(1,Math.max(0,t)));
+    }
+    acc += seg.len;
+  }
+}
+function segLen(seg){ return seg.kind==='straight' ? Math.hypot(seg.to.x-seg.from.x, seg.to.y-seg.from.y) : seg.r*toRad(seg.sweep); }
+
+// builds the entry-specific maneuver that gets the aircraft established in
+// the hold, starting from crossing the fix on the present heading.
+function buildEntrySegments(scenario, entryType){
+  const fix = scenario.rt.fix;
+  const H = scenario.heading, D = scenario.turnDir, Co = scenario.Co, Ci = scenario.Ci;
+  const segs=[];
+  if(entryType==='Direct'){
+    // Turn straight onto outbound — shortest way round, so a present
+    // heading near the far edge of the Direct sector doesn't produce an
+    // oversized swing. Then fly one clean lap in to rejoin the fix, which
+    // hands off seamlessly into the standard repeating loop.
+    const cw = norm360(Co-H), ccw = norm360(H-Co);
+    const t1dir = cw<=ccw ? 'R' : 'L';
+    const t1sweep = Math.min(cw,ccw);
+    const t1 = {kind:'turn', startPos:fix, headingA:H, turnDir:t1dir, r:TR, sweep:t1sweep};
+    segs.push(t1);
+    const t1End = evalSegment({...t1, len:0}, 1).pos;
+    const leg1End = add(t1End, scale(dir0(Co), LEG));
+    segs.push({kind:'straight', from:t1End, to:leg1End, heading:Co});
+    const t2sweep = turnSweepAmount(Co, Ci, D);
+    const t2 = {kind:'turn', startPos:leg1End, headingA:Co, turnDir:D, r:TR, sweep:t2sweep};
+    segs.push(t2);
+    const t2End = evalSegment({...t2, len:0}, 1).pos;
+    segs.push({kind:'straight', from:t2End, to:fix, heading:Ci});
+  } else if(entryType==='Teardrop'){
+    // LARS: Left turns Add, Right turns Subtract, from the outbound course.
+    const Ct = D==='R' ? norm360(Co-30) : norm360(Co+30);
+    // Smooth (but small) turn onto the teardrop heading — shortest way
+    // round, so it never spins most of the way around the fix.
+    const cw = norm360(Ct-H), ccw = norm360(H-Ct);
+    const t1dir = cw<=ccw ? 'R' : 'L';
+    const t1sweep = Math.min(cw,ccw);
+    const t1 = {kind:'turn', startPos:fix, headingA:H, turnDir:t1dir, r:TR, sweep:t1sweep};
+    segs.push(t1);
+    const t1End = evalSegment({...t1, len:0}, 1).pos;
+    const leg1End = add(t1End, scale(dir0(Ct), LEG));
+    segs.push({kind:'straight', from:t1End, to:leg1End, heading:Ct});
+    const t2sweep = turnSweepAmount(Ct, Ci, D);
+    const t2 = {kind:'turn', startPos:leg1End, headingA:Ct, turnDir:D, r:TR, sweep:t2sweep};
+    segs.push(t2);
+    const t2End = evalSegment({...t2, len:0}, 1).pos;
+    segs.push({kind:'straight', from:t2End, to:fix, heading:Ci});
+  } else { // Parallel — turn straight to outbound, fly it, then turn opposite
+           // the hold's own turn direction back toward the fix.
+    const Dopp = D==='R' ? 'L' : 'R';
+    const cw = norm360(Co-H), ccw = norm360(H-Co);
+    const t1dir = cw<=ccw ? 'R' : 'L';           // shortest way onto outbound
+    const t1sweep = Math.min(cw,ccw);
+    const t1 = {kind:'turn', startPos:fix, headingA:H, turnDir:t1dir, r:TR, sweep:t1sweep};
+    segs.push(t1);
+    const t1End = evalSegment({...t1, len:0}, 1).pos;
+    const leg1End = add(t1End, scale(dir0(Co), LEG));
+    segs.push({kind:'straight', from:t1End, to:leg1End, heading:Co});
+    // Reciprocal headings are always 180° apart in either rotational
+    // direction, so this sweep lands exactly on Ci with no heading jump.
+    const t2sweep = turnSweepAmount(Co, Ci, Dopp);
+    const t2 = {kind:'turn', startPos:leg1End, headingA:Co, turnDir:Dopp, r:TR, sweep:t2sweep};
+    segs.push(t2);
+    const t2End = evalSegment({...t2, len:0}, 1).pos;
+    segs.push({kind:'straight', from:t2End, to:fix, heading:Ci});
+  }
+  segs.forEach(seg=>{ seg.len = segLen(seg); });
+  return segs;
+}
+function buildFlightPlan(scenario){
+  const entryType = scenario.chosenEntry || scenario.entry.type;
+  const fix = scenario.rt.fix;
+  const approachStart = sub(fix, scale(dir0(scenario.heading), APPROACH_LEN));
+  const approachSeg = {kind:'straight', from:approachStart, to:fix, heading:scenario.heading, len:APPROACH_LEN};
+  const entrySegs = [approachSeg, ...buildEntrySegments(scenario, entryType)];
+  const rt = scenario.rt;
+  const loopSegs = [
+    {kind:'turn', startPos:rt.fix, headingA:rt.Ci, turnDir:scenario.turnDir, r:TR, sweep:180, len:NEAR_LEN},
+    {kind:'straight', from:rt.nearEnd, to:rt.farStart, heading:rt.Co, len:OUT_LEN},
+    {kind:'turn', startPos:rt.farStart, headingA:rt.Co, turnDir:scenario.turnDir, r:TR, sweep:180, len:FAR_LEN},
+    {kind:'straight', from:rt.farEnd, to:rt.fix, heading:rt.Ci, len:IN_LEN},
+  ];
+  const entryLen = entrySegs.reduce((a,s)=>a+s.len,0);
+  const loopLen = loopSegs.reduce((a,s)=>a+s.len,0);
+  return {entrySegs, loopSegs, entryLen, loopLen};
+}
+function evalPlanAtDistance(plan, s){
+  if(s < plan.entryLen) return evalSequence(plan.entrySegs, s);
+  return evalSequence(plan.loopSegs, s-plan.entryLen);
+}
+
+function setControlsDisabled(disabled){
+  ['btnPrev','btnPlay','btnReset'].forEach(id=>{ document.getElementById(id).disabled = disabled; });
+}
+let flightPlan = null;
+function flyStep(ts){
+  if(!flying) return;
+  if(flyLastTs==null) flyLastTs=ts;
+  const dt=(ts-flyLastTs)/1000; flyLastTs=ts;
+  const SPEED=26; // px/sec — slow enough to actually watch the entry maneuver
+  flyDistance += dt*SPEED;
+  const fullLen = flightPlan.entryLen + flightPlan.loopLen;
+  let s;
+  if(flyDistance < fullLen) s = flyDistance;
+  else s = flightPlan.entryLen + ((flyDistance-fullLen) % flightPlan.loopLen);
+
+  const state = evalPlanAtDistance(flightPlan, s);
+
+  CARD_HEADING = state.heading;
+  updateReadouts(state.heading);
+  renderHIFlying(state.pos, state.heading);
+
+  flyRAF = requestAnimationFrame(flyStep);
+}
+function startFlying(){
+  flying=true; flyDistance=0; flyLastTs=null;
+  flightPlan = buildFlightPlan(scenario);
+  setControlsDisabled(true);
+  document.getElementById('btnNext').disabled = true;
+  flyRAF = requestAnimationFrame(flyStep);
+}
+function stopFlying(){
+  flying=false;
+  if(flyRAF){ cancelAnimationFrame(flyRAF); flyRAF=null; }
+  setControlsDisabled(false);
+  if(scenario) render();
+}
+
+// ============================================================
+// controls
+// ============================================================
+document.getElementById('btnNew').addEventListener('click', newScenario);
+
+document.getElementById('btnNext').addEventListener('click', ()=>{
+  if(stepIndex < TOTAL_STEPS-1){
+    stepIndex++;
+    if(stepIndex===TOTAL_STEPS-1){
+      render(); // draw final static state once so step text/labels update
+      startFlying();
+    } else {
+      render();
+    }
+  }
+});
+document.getElementById('btnPrev').addEventListener('click', ()=>{
+  if(flying) stopFlying();
+  if(stepIndex > -1){ stepIndex--; prevStepIndex=Math.min(prevStepIndex,stepIndex); render(); }
+});
+document.getElementById('btnReset').addEventListener('click', ()=>{
+  if(flying) stopFlying();
+  stepIndex=-1; prevStepIndex=-1; stopPlay(); render();
+});
+document.getElementById('btnPlay').addEventListener('click', ()=>{
+  if(playTimer){ stopPlay(); return; }
+  document.getElementById('btnPlay').textContent = '⏸ Pause';
+  playTimer = setInterval(()=>{
+    if(stepIndex < TOTAL_STEPS-1){
+      stepIndex++;
+      if(stepIndex===TOTAL_STEPS-1){ stopPlay(); render(); startFlying(); }
+      else render();
+    } else { stopPlay(); }
+  }, 1700);
+});
+
+// ============================================================
+// TAB SWITCHING
+// ============================================================
+document.getElementById('tabBtnPractice').addEventListener('click', ()=>{
+  document.getElementById('tabPractice').style.display='';
+  document.getElementById('tabAbout').style.display='none';
+  document.getElementById('tabBtnPractice').classList.add('active');
+  document.getElementById('tabBtnAbout').classList.remove('active');
+});
+document.getElementById('tabBtnAbout').addEventListener('click', ()=>{
+  document.getElementById('tabPractice').style.display='none';
+  document.getElementById('tabAbout').style.display='';
+  document.getElementById('tabBtnAbout').classList.add('active');
+  document.getElementById('tabBtnPractice').classList.remove('active');
+});
+
+// ============================================================
+// ACCORDION
+// ============================================================
+function toggleAcc(headEl){
+  const acc = headEl.closest('.acc');
+  const wasOpen = acc.classList.contains('open');
+  acc.classList.toggle('open');
+  if(acc.dataset.acc==='entries'){
+    if(!wasOpen) startDemo(); else stopDemo();
+  }
+}
+
+// ============================================================
+// FUEL (B-A-R) CALCULATOR
+// ============================================================
+const BAR_SCENARIOS = {
+  comfortable: {fob:120, burn:20, alt:25, res:45},
+  tight:       {fob:95,  burn:15, alt:30, res:45},
+  cant:        {fob:80,  burn:15, alt:30, res:45},
+};
+function loadBarScenario(key){
+  const s = BAR_SCENARIOS[key];
+  document.getElementById('barFOB').value = s.fob;
+  document.getElementById('barBurn').value = s.burn;
+  document.getElementById('barAlt').value = s.alt;
+  document.getElementById('barRes').value = s.res;
+  updateBar();
+}
+function updateBar(){
+  const fob = parseFloat(document.getElementById('barFOB').value)||0;
+  const burn = parseFloat(document.getElementById('barBurn').value)||0;
+  const alt = parseFloat(document.getElementById('barAlt').value)||0;
+  const res = parseFloat(document.getElementById('barRes').value)||0;
+  const required = burn+alt+res;
+  const maxHold = fob - required;
+  const el = document.getElementById('barResult');
+  let statusClass, statusText;
+  if(maxHold < 0){
+    statusClass='status-bad';
+    statusText='Cannot accept this hold as planned — already short of B-A-R. Advise ATC of the fuel situation and ask for direct routing, or divert now.';
+  } else if(maxHold < 10){
+    statusClass='status-warn';
+    statusText='Very tight. Consider advising ATC of minimum fuel and requesting the most direct possible routing.';
+  } else {
+    statusClass='status-good';
+    statusText='You can accept this hold with margin — but keep reassessing if the EFC slips.';
+  }
+  el.innerHTML = `<div class="cr-val ${statusClass}">${maxHold.toFixed(0)} min</div>
+    <div class="cr-label">Max Hold Time (Required: ${required} min)</div>
+    <div class="cr-note ${statusClass}">${statusText}</div>`;
+}
+['barFOB','barBurn','barAlt','barRes'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', updateBar);
+});
+updateBar();
+
+// ============================================================
+// WIND CORRECTION MINI-CALC
+// ============================================================
+function updateWind(){
+  const inbound = parseFloat(document.getElementById('windInbound').value)||0;
+  const outbound = inbound*3;
+  document.getElementById('windResult').innerHTML =
+    `<div class="cr-val" style="color:var(--teal)">${outbound}°</div>
+     <div class="cr-label">Outbound Crab (toward the wind)</div>
+     <div class="cr-note">${inbound}° inbound × 3 = ${outbound}° outbound.</div>`;
+}
+document.getElementById('windInbound').addEventListener('input', updateWind);
+updateWind();
+
+// ============================================================
+// ENTRY DEMO (About Holding) — reuses the same geometry/flight-plan
+// engine as the practice tab, with a fixed illustrative scenario.
+// ============================================================
+// ============================================================
+// STEP-BY-STEP ENTRY-BUILD DEMO
+// ============================================================
+let DEMO_CO, DEMO_CI, DEMO_QUAD;
+function regenerateDemoRadial(){
+  DEMO_CO = randStep10();
+  DEMO_CI = (DEMO_CO+180)%360;
+  DEMO_QUAD = quadrantName(DEMO_CO);
+}
+regenerateDemoRadial();
+// Sector midpoint deltas (matches the FAA sector widths: Teardrop 70°,
+// Direct 180°, Parallel 110°) — applied to whatever radial is current.
+const DEMO_DELTAS = {Teardrop:40, Direct:160, Parallel:300};
+function computeDemoHeading(entryType, turnDir, Co){
+  const delta = DEMO_DELTAS[entryType];
+  return turnDir==='R' ? norm360(Co-delta) : norm360(Co+delta);
+}
+// Picked once per radial so switching turn direction / entry type doesn't
+// reshuffle which example fix and EFC are shown mid-scenario.
+let DEMO_CONTEXT = null;
+function regenerateDemoContext(){
+  const fixType = Math.random()<0.5 ? 'VOR' : 'GPS';
+  const ident = fixType==='VOR' ? IDENTS[randInt(0,IDENTS.length-1)] : GPS_FIXES[randInt(0,GPS_FIXES.length-1)];
+  const efc = computeEFC(randInt(8,25));
+  DEMO_CONTEXT = {fixType, ident, efc};
+}
+regenerateDemoContext();
+let demoTurnDir = 'R';
+let demoEntryType = 'Direct';
+let demoScenario = null, demoFlightPlan = null;
+let demoStep = -1;           // -1 = not started, 0..7 = steps 1..8 completed
+let demoTweening = false;
+let demoPlaying = false;
+let demoDistance = 0, demoLastTs = null, demoRAF = null;
+
+function buildDemoScenario(entryType, turnDir){
+  const H = computeDemoHeading(entryType, turnDir, DEMO_CO);
+  const s = {heading:H, radial:DEMO_CO, turnDir, Co:DEMO_CO, Ci:DEMO_CI,
+    ident:DEMO_CONTEXT.ident, fixType:DEMO_CONTEXT.fixType, efc:DEMO_CONTEXT.efc,
+    quadrant:DEMO_QUAD, chosenEntry:entryType};
+  s.rt = buildRacetrackOff(DEMO_CO, turnDir, 0);
+  s.entry = {type:entryType};
+  return s;
+}
+function selectDemoTurn(turnDir){
+  demoTurnDir = turnDir;
+  document.getElementById('demoPillR').classList.toggle('selected', turnDir==='R');
+  document.getElementById('demoPillL').classList.toggle('selected', turnDir==='L');
+  regenerateDemoRadial();
+  regenerateDemoContext();
+  resetDemoSteps();
+}
+function selectDemoEntry(entryType){
+  demoEntryType = entryType;
+  ['Direct','Teardrop','Parallel'].forEach(t=>{
+    document.getElementById('demoPill'+t).classList.toggle('selected', t===entryType);
+  });
+  regenerateDemoRadial();
+  regenerateDemoContext();
+  resetDemoSteps();
+}
+function renderDemoScenarioCaption(){
+  const s = demoScenario;
+  document.getElementById('demoScenarioText').innerHTML =
+    `<b>Hold ${s.quadrant}</b> of ${atcFixPhrase(s)}, on the ${givenPhrase(s)}. <b>${s.turnDir==='R'?'Right':'Left'} turns</b>. Expect further clearance at <b>${s.efc}Z</b>.`;
+}
+function resetDemoSteps(){
+  demoPlaying = false; demoTweening = false;
+  if(demoRAF){ cancelAnimationFrame(demoRAF); demoRAF=null; }
+  demoScenario = buildDemoScenario(demoEntryType, demoTurnDir);
+  demoFlightPlan = buildFlightPlan(demoScenario);
+  demoStep = -1;
+  renderDemoScenarioCaption();
+  document.getElementById('demoBtnNext').disabled = false;
+  document.getElementById('demoBtnNext').textContent = 'Next Step ▶';
+  document.getElementById('demoBtnBack').disabled = false;
+  document.getElementById('demoNote').textContent = 'Press "Next Step" to start building the pattern.';
+  renderDemoStaticStep(false);
+}
+
+// pieces 1-5: cumulative pattern construction, compass fixed at present
+// heading. activePiece (if given) is the single newest piece, tagged for
+// the draw-in animation; earlier pieces render already-settled.
+function demoPieceMarkup(pieceCount, rt, H, activePiece){
+  const S = pt => worldToScreen(pt, rt.fix, H, HI_ANCHOR);
+  const idAttr = n => (n===activePiece) ? ' id="demo-active"' : '';
+  let out = '';
+  if(pieceCount>=1){
+    out += `<circle cx="${HI_ANCHOR.x}" cy="${HI_ANCHOR.y}" r="9" fill="none" stroke="#ffb020" stroke-width="2.4"${idAttr(1)}/>`;
+  }
+  if(pieceCount>=2){
+    const rEdge = ROSE_R-22;
+    const radialPt = add(HI_ANCHOR, scale(dirOff(rt.Co,H), rEdge));
+    const bearingPt = add(HI_ANCHOR, scale(dirOff(rt.Ci,H), rEdge));
+    out += `<line x1="${radialPt.x.toFixed(1)}" y1="${radialPt.y.toFixed(1)}" x2="${bearingPt.x.toFixed(1)}" y2="${bearingPt.y.toFixed(1)}" stroke="#4fd1c5" stroke-width="3"${idAttr(2)}/>`;
+    out += chevronMarkup(bearingPt, rt.Ci, H, '#4fd1c5', 10);
+    out += chevronMarkup(S(midpoint(rt.farEnd, rt.fix)), rt.Ci, H, '#4fd1c5', 8);
+  }
+  if(pieceCount>=3){
+    out += `<path d="${ptsToPath(rt.near.points.map(S))}" fill="none" stroke="#ffb020" stroke-width="3.4" stroke-linecap="round"${idAttr(3)}/>`;
+  }
+  if(pieceCount>=4){
+    const a=S(rt.nearEnd), b=S(rt.farStart);
+    out += `<path d="${ptsToPath([a,b])}" fill="none" stroke="#4fd1c5" stroke-width="3.4" stroke-linecap="round"${idAttr(4)}/>`;
+    out += chevronMarkup(midpoint(a,b), rt.Co, H, '#4fd1c5', 8);
+  }
+  if(pieceCount>=5){
+    out += `<path d="${ptsToPath(rt.far.points.map(S))}" fill="none" stroke="#ffb020" stroke-width="3.4" stroke-linecap="round"${idAttr(5)}/>`;
+  }
+  return out;
+}
+function renderDemoStaticStep(animateNew){
+  const svg = document.getElementById('aboutHi');
+  const rt = demoScenario.rt, H = demoScenario.heading;
+  const pieceCount = Math.min(demoStep+1, 5);
+  const activePiece = (animateNew && demoStep<5) ? pieceCount : null;
+  let planeMarkup = '';
+  if(demoStep===5){                 // step 6: plane placed at the bottom, not yet moved
+    planeMarkup = planeAtAnchor(add(HI_ANCHOR, {x:0, y:ROSE_R-14}));
+  } else if(demoStep>=6){           // step 7+: plane has arrived at (and stays at) the fix
+    planeMarkup = planeAtAnchor(HI_ANCHOR);
+  }
+  svg.innerHTML = hiBezelAndTicks(H)
+    + anchorMarkup(HI_ANCHOR, '#e7e4da')
+    + demoPieceMarkup(pieceCount, rt, H, activePiece)
+    + planeMarkup;
+  if(activePiece) animateActive('demo-active', activePiece===2 ? 1900 : 1150);
+}
+
+function demoCaption(step){
+  const tw = demoTurnDir==='R' ? 'RIGHT' : 'LEFT';
+  const H = demoScenario.heading;
+  const Ct = demoTurnDir==='R' ? norm360(DEMO_CO-30) : norm360(DEMO_CO+30);
+  const capsMain = [
+    'Imagine this is the fix.',
+    `Start your drawing from the ${pad3(DEMO_CO)}° radial and draw your inbound course all the way through the fix, stopping at the ${pad3(DEMO_CI)}° bearing. This is your inbound leg. (For a GPS bearing hold, take the reciprocal of the given bearing first - to get a "radial" to have a starting place for your drawing.)`,
+    `Once you hit the fix, you make a ${tw} turn — as cleared.`,
+    `Outbound leg: 1 minute (1.5 minutes above 14,000'), standard — or as cleared by ATC.`,
+    `Turn ${tw} again to roll out on the inbound course.`,
+    'Imagine this is you, heading toward the station.',
+    `Track inbound on your present heading of ${pad3(H)}° toward the fix.`,
+  ];
+  if(step < capsMain.length) return capsMain[step];
+  if(step === capsMain.length){
+    // step 8 (index 7): entry-specific turn
+    if(demoEntryType==='Direct'){
+      return `Direct entry: turn ${tw} straight onto the ${pad3(DEMO_CO)}° outbound heading — the same as the radial. Rule of thumb: holding ${DEMO_QUAD}, so your first turn swings toward ${DEMO_QUAD}.`;
+    }
+    if(demoEntryType==='Parallel'){
+      return `Parallel entry: turn toward the ${pad3(DEMO_CO)}° radial. Rule of thumb: holding ${DEMO_QUAD}, so your first turn is toward ${DEMO_QUAD}. Time one minute once wings-level outbound.`;
+    }
+    return `Teardrop entry: turn to ${pad3(Ct)}° — the ${pad3(DEMO_CO)}° radial ${demoTurnDir==='R'?'minus':'plus'} 30°, using LARS (Left turns Add, Right turns Subtract), 30° toward the protected side of the hold. Rule of thumb: holding ${DEMO_QUAD}, so your first turn is toward ${DEMO_QUAD}, to the radial ±30°.`;
+  }
+  // step 9 (index 8): continuous pattern begins
+  return 'Now flying the pattern continuously — round and round until cleared.';
+}
+
+function tween(duration, onUpdate, onComplete){
+  const start = performance.now();
+  function frame(ts){
+    const t = Math.min(1, (ts-start)/duration);
+    onUpdate(t);
+    if(t<1) demoRAF = requestAnimationFrame(frame);
+    else { demoRAF=null; if(onComplete) onComplete(); }
+  }
+  demoRAF = requestAnimationFrame(frame);
+}
+
+function courseLineMarkup(rt, planePos, heading, anchor){
+  const S = pt => worldToScreen(pt, planePos, heading, anchor);
+  const rEdge = ROSE_R-22;
+  const radialWorld = add(rt.fix, scale(dir0(rt.Co), rEdge));
+  const bearingWorld = add(rt.fix, scale(dir0(rt.Ci), rEdge));
+  const radialPt = S(radialWorld), bearingPt = S(bearingWorld);
+  let out = `<line x1="${radialPt.x.toFixed(1)}" y1="${radialPt.y.toFixed(1)}" x2="${bearingPt.x.toFixed(1)}" y2="${bearingPt.y.toFixed(1)}" stroke="#4fd1c5" stroke-width="3"/>`;
+  out += chevronMarkup(bearingPt, rt.Ci, heading, '#4fd1c5', 10);
+  out += chevronMarkup(S(midpoint(rt.farEnd, rt.fix)), rt.Ci, heading, '#4fd1c5', 8);
+  return out;
+}
+function renderDemoFrozenAtStep7(){
+  const fix = demoScenario.rt.fix;
+  const turnSeg = demoFlightPlan.entrySegs[1];
+  const st = evalSegment(turnSeg, 1);
+  const planePos = worldToScreen(st.pos, fix, st.heading, HI_ANCHOR);
+  const svg = document.getElementById('aboutHi');
+  svg.innerHTML = hiBezelAndTicks(st.heading)
+    + anchorMarkup(worldToScreen(fix,fix,st.heading,HI_ANCHOR), '#e7e4da')
+    + courseLineMarkup(demoScenario.rt, fix, st.heading, HI_ANCHOR)
+    + ghostTrack(demoScenario.rt, fix, st.heading, HI_ANCHOR, 0.9, 3.2, true)
+    + planeAtAnchor(planePos);
+  demoDistance = APPROACH_LEN + turnSeg.len;
+}
+function demoStepBack(){
+  if(demoTweening) return;
+  if(demoStep <= -1) return;
+  if(demoRAF){ cancelAnimationFrame(demoRAF); demoRAF=null; }
+  demoPlaying = false;
+  demoStep--;
+  document.getElementById('demoBtnNext').disabled = false;
+  document.getElementById('demoBtnNext').textContent = 'Next Step ▶';
+  document.getElementById('demoNote').textContent = demoStep<0 ? 'Press "Next Step" to start building the pattern.' : demoCaption(demoStep);
+  if(demoStep===7){ renderDemoFrozenAtStep7(); return; }
+  renderDemoStaticStep(false);
+}
+
+function advanceDemoStep(){
+  if(demoTweening || demoPlaying) return;
+  if(demoStep >= 8) return;
+  demoStep++;
+  document.getElementById('demoNote').textContent = demoCaption(demoStep);
+
+  if(demoStep===6){
+    // Step 7: tween the plane from the bottom of the dial to the fix, and
+    // leave it there — it does not return to the bottom afterward.
+    demoTweening = true;
+    document.getElementById('demoBtnNext').disabled = true;
+    document.getElementById('demoBtnBack').disabled = true;
+    const rt = demoScenario.rt, H = demoScenario.heading;
+    const bottom = add(HI_ANCHOR, {x:0, y:ROSE_R-14});
+    tween(1400, (t)=>{
+      const pos = add(bottom, scale(sub(HI_ANCHOR,bottom), t));
+      const svg = document.getElementById('aboutHi');
+      svg.innerHTML = hiBezelAndTicks(H) + anchorMarkup(HI_ANCHOR,'#e7e4da') + demoPieceMarkup(5, rt, H, null) + planeAtAnchor(pos);
+    }, ()=>{
+      demoTweening = false;
+      document.getElementById('demoBtnNext').disabled = false;
+      document.getElementById('demoBtnBack').disabled = false;
+      renderDemoStaticStep(false); // demoStep is 6 here -> plane renders at the fix
+    });
+    return;
+  }
+
+  if(demoStep===7){
+    // Step 8: tween the entry-specific first turn onto the outbound heading,
+    // then PAUSE — wait for one more Next click before the pattern loops.
+    demoTweening = true;
+    document.getElementById('demoBtnNext').disabled = true;
+    document.getElementById('demoBtnBack').disabled = true;
+    const turnSeg = demoFlightPlan.entrySegs[1]; // [0]=approach, [1]=first turn for every entry type
+    const fix = demoScenario.rt.fix;
+    tween(1500, (t)=>{
+      const st = evalSegment(turnSeg, t);
+      const planePos = worldToScreen(st.pos, fix, st.heading, HI_ANCHOR);
+      const svg = document.getElementById('aboutHi');
+      svg.innerHTML = hiBezelAndTicks(st.heading)
+        + anchorMarkup(worldToScreen(fix,fix,st.heading,HI_ANCHOR), '#e7e4da')
+        + courseLineMarkup(demoScenario.rt, fix, st.heading, HI_ANCHOR)
+        + ghostTrack(demoScenario.rt, fix, st.heading, HI_ANCHOR, 0.9, 3.2, true)
+        + planeAtAnchor(planePos);
+    }, ()=>{
+      demoTweening = false;
+      document.getElementById('demoBtnNext').disabled = false;
+      document.getElementById('demoBtnBack').disabled = false;
+      renderDemoFrozenAtStep7(); // settle exactly on the shared frozen view
+    });
+    return;
+  }
+
+  if(demoStep===8){
+    // Step 9: continue on — hand off into the continuous, looping pattern
+    // from exactly where the turn left off.
+    demoPlaying = true;
+    document.getElementById('demoBtnNext').textContent = 'Playing…';
+    demoLastTs = null;
+    demoRAF = requestAnimationFrame(demoPlayStep);
+    return;
+  }
+
+  renderDemoStaticStep(true); // steps 1-6: animate the newly added piece
+}
+
+function demoPlayStep(ts){
+  if(!demoPlaying) return;
+  if(demoLastTs==null) demoLastTs=ts;
+  const dt=(ts-demoLastTs)/1000; demoLastTs=ts;
+  const SPEED=21;
+  demoDistance += dt*SPEED;
+  const fullLen = demoFlightPlan.entryLen + demoFlightPlan.loopLen;
+  let s;
+  if(demoDistance < fullLen) s = demoDistance;
+  else s = demoFlightPlan.entryLen + ((demoDistance-fullLen) % demoFlightPlan.loopLen);
+  const state = evalPlanAtDistance(demoFlightPlan, s);
+  const fix = demoScenario.rt.fix;
+  const planeScreenPos = worldToScreen(state.pos, fix, state.heading, HI_ANCHOR);
+  const svg = document.getElementById('aboutHi');
+  svg.innerHTML = hiBezelAndTicks(state.heading)
+    + anchorMarkup(worldToScreen(fix,fix,state.heading,HI_ANCHOR), '#e7e4da')
+    + courseLineMarkup(demoScenario.rt, fix, state.heading, HI_ANCHOR)
+    + ghostTrack(demoScenario.rt, fix, state.heading, HI_ANCHOR, 0.9, 3.2, true)
+    + planeAtAnchor(planeScreenPos);
+  demoRAF = requestAnimationFrame(demoPlayStep);
+}
+
+function startDemo(){
+  if(!demoScenario) resetDemoSteps();
+}
+function stopDemo(){
+  const wasTweening = demoTweening;
+  demoPlaying = false; demoTweening = false;
+  if(demoRAF){ cancelAnimationFrame(demoRAF); demoRAF=null; }
+  if(wasTweening){
+    // A tween was interrupted mid-flight — settle cleanly into the step's static view.
+    document.getElementById('demoBtnNext').disabled = false;
+    document.getElementById('demoBtnBack').disabled = false;
+    renderDemoStaticStep(false);
+  }
+}
+
+// ============================================================
+// STATIC ENTRY-SECTOR DIAGRAMS (right turns / left turns)
+// ============================================================
+// Right-turn sectors (our own convention, matches the app's math exactly):
+// Teardrop 0-70 (upper-right), Direct 70-250 (bottom half), Parallel
+// 250-360 (upper-left). Left turns are the exact mirror image, built here
+// by flipping the x-offset of every point rather than re-deriving angles.
+function sectorPoint(angleDeg, radius, mirror, cx, cy){
+  const d = dir0(angleDeg);
+  const x = mirror ? -d.x : d.x;
+  return {x: cx + x*radius, y: cy + d.y*radius};
+}
+function entryDiagramSVG(rightTurns){
+  const mirror = !rightTurns;
+  const cx=100, cy=100, R=82;
+  const p70 = sectorPoint(70, R, mirror, cx, cy);
+  const p250 = sectorPoint(250, R, mirror, cx, cy);
+  const pTop = sectorPoint(0, R, mirror, cx, cy);
+  const l70 = sectorPoint(70, R+11, mirror, cx, cy);
+  const l250 = sectorPoint(250, R+11, mirror, cx, cy);
+  const label70 = rightTurns ? '070°' : '290°';
+  const label250 = rightTurns ? '250°' : '110°';
+  // anchor away from the edge the label sits nearest, so it never runs off the viewBox
+  const anchorFor = (x) => x > cx+4 ? 'end' : x < cx-4 ? 'start' : 'middle';
+  const tLabel = sectorPoint(35, 46, mirror, cx, cy);
+  const pLabel = sectorPoint(305, 46, mirror, cx, cy);
+  const dLabel = sectorPoint(160, 44, mirror, cx, cy);
+  return `<svg viewBox="0 0 200 200" style="width:100%;max-width:220px;display:block;margin:0 auto;">
+    <circle cx="${cx}" cy="${cy}" r="${R}" fill="#0c0e11" stroke="#3a4149" stroke-width="2"/>
+    <line x1="${p70.x.toFixed(1)}" y1="${p70.y.toFixed(1)}" x2="${p250.x.toFixed(1)}" y2="${p250.y.toFixed(1)}" stroke="#6b7178" stroke-width="1.6"/>
+    <line x1="${cx}" y1="${cy}" x2="${pTop.x.toFixed(1)}" y2="${pTop.y.toFixed(1)}" stroke="#6b7178" stroke-width="1.6"/>
+    <polygon points="${pTop.x.toFixed(1)},${(pTop.y-3).toFixed(1)} ${(pTop.x-6).toFixed(1)},${(pTop.y+9).toFixed(1)} ${(pTop.x+6).toFixed(1)},${(pTop.y+9).toFixed(1)}" fill="#ffb020"/>
+    <text x="${tLabel.x.toFixed(1)}" y="${tLabel.y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="24" font-weight="700" fill="var(--amber)" font-family="ui-monospace, monospace">T</text>
+    <text x="${pLabel.x.toFixed(1)}" y="${pLabel.y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="24" font-weight="700" fill="#e7e4da" font-family="ui-monospace, monospace">P</text>
+    <text x="${dLabel.x.toFixed(1)}" y="${dLabel.y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="24" font-weight="700" fill="var(--teal)" font-family="ui-monospace, monospace">D</text>
+    <text x="${l70.x.toFixed(1)}" y="${l70.y.toFixed(1)}" text-anchor="${anchorFor(l70.x)}" dominant-baseline="central" font-size="10" fill="#c9c6ba" font-family="ui-monospace, monospace">${label70}</text>
+    <text x="${l250.x.toFixed(1)}" y="${l250.y.toFixed(1)}" text-anchor="${anchorFor(l250.x)}" dominant-baseline="central" font-size="10" fill="#c9c6ba" font-family="ui-monospace, monospace">${label250}</text>
+    <text x="${cx}" y="8" text-anchor="middle" font-size="10" fill="#c9c6ba" font-family="ui-monospace, monospace">360°</text>
+    <text x="${cx}" y="20" text-anchor="middle" font-size="9" fill="#8b93a0" font-family="ui-monospace, monospace" letter-spacing="1">NOSE</text>
+  </svg>`;
+}
+document.getElementById('sectorDiagramRight').innerHTML = entryDiagramSVG(true);
+document.getElementById('sectorDiagramLeft').innerHTML = entryDiagramSVG(false);
+
+// ============================================================
+// KNOWLEDGE CHECK
+// ============================================================
+const QUIZ = [
+  {q:'Which of these is a pilot-initiated reason to hold, rather than ATC-initiated?', opts:['Runway closure','Briefing passengers or crew','Busy arrival bank','Contaminated runway'], a:1},
+  {q:'What does the "B" in the B-A-R fuel check stand for?', opts:['Bingo fuel','Burn from the holding fix to your landing point','Backup reserve','Base fuel load'], a:1},
+  {q:'It\'s a right-turn hold, and the outbound course falls just 30° off your present heading as you cross the fix. Which entry is this?', opts:['Direct','Teardrop','Parallel'], a:1},
+  {q:'Standard hold legs at or below 14,000\' MSL are timed to:', opts:['30 seconds','1 minute','1.5 minutes','2 minutes'], a:1},
+  {q:'Your inbound wind correction is 12°. What outbound correction should you fly?', opts:['12°','24°','36°','6°'], a:2},
+  {q:'Maximum holding speed from 6,001\'–14,000\' MSL is:', opts:['200 KIAS','230 KIAS','250 KIAS','265 KIAS'], a:1},
+  {q:'Which of the Five T\'s means setting the inbound course on the OBS/HSI?', opts:['Turn','Time','Twist','Throttle'], a:2},
+  {q:'You lose two-way radio while holding and were given an EFC time. Per 14 CFR 91.185, you should:', opts:['Continue holding indefinitely','Leave the fix immediately','Leave the holding fix at the EFC time','Squawk 7600 and land at the nearest airport'], a:2},
+];
+let quizScore = 0;
+const quizAnswered = new Array(QUIZ.length).fill(false);
+function buildQuiz(){
+  const c = document.getElementById('quizContainer');
+  c.innerHTML = QUIZ.map((item,qi)=>`
+    <div class="quiz-q">
+      <p>${qi+1}. ${item.q}</p>
+      ${item.opts.map((opt,oi)=>`<button class="quiz-opt" onclick="answerQuiz(${qi},${oi},this)">${opt}</button>`).join('')}
+    </div>
+  `).join('');
+}
+function answerQuiz(qi, oi, btn){
+  if(quizAnswered[qi]) return;
+  quizAnswered[qi] = true;
+  const correct = QUIZ[qi].a;
+  const buttons = btn.parentElement.querySelectorAll('.quiz-opt');
+  buttons.forEach((b,i)=>{
+    b.disabled = true;
+    if(i===correct) b.classList.add('correct');
+    else if(i===oi) b.classList.add('incorrect');
+  });
+  if(oi===correct) quizScore++;
+  document.getElementById('quizScore').textContent = `Score: ${quizScore} / ${QUIZ.length}`;
+}
+buildQuiz();
+
+newScenario();
+</script>
+</body>
+</html>
