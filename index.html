@@ -886,7 +886,7 @@ function anchorMarkup(anchor, ringColor){
 // Top-down Cessna 172 silhouette (high wing, nose up), drawn in a ~36-unit
 // span / 27-unit length frame and scaled so `size` matches the old symbol.
 function planeAtAnchor(anchor, size, color){
-  const k = (size||13) / 10, c = color || '#4fd1c5';
+  const k = (size||11) / 10, c = color || '#4fd1c5';
   return `<g transform="translate(${anchor.x},${anchor.y}) scale(${k.toFixed(3)})" stroke="#04100e" stroke-width="${(1.1/k).toFixed(2)}" stroke-linejoin="round">
      <path d="M -6.8 10.2 L 6.8 10.2 L 7.2 13 L -7.2 13 Z" fill="${c}"/>
      <path d="M 0 -13 C 1.9 -13 2.9 -11.6 3 -9.6 L 3 -1.6 L 1.7 6.5 L 1 13.8 L -1 13.8 L -1.7 6.5 L -3 -1.6 L -3 -9.6 C -2.9 -11.6 -1.9 -13 0 -13 Z" fill="${c}"/>
