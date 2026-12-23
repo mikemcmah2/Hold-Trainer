@@ -1,0 +1,14 @@
+{
+  "appId": "com.checkridesbymike.holdtrainer",
+  "appName": "Hold Trainer",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0a0d10",
+    "scrollEnabled": true,
+    "limitsNavigationsToAppBoundDomains": true
+  },
+  "plugins": {
+    "StatusBar": { "style": "DARK", "overlaysWebView": true }
+  }
+}

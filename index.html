@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hold Trainer — VOR & GPS Holding Pattern Practice</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="stylesheet" href="fonts/fonts.css">
+<title>Hold Trainer — IFR Holding Pattern Practice</title>
 <link rel="icon" type="image/x-icon" href="favicon.ico">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
@@ -16,7 +17,8 @@
 <meta name="apple-mobile-web-app-title" content="Hold Trainer">
 <style>
   :root{
-    --font-display: 'Arial Narrow', 'Helvetica Neue Condensed', Impact, Arial, sans-serif;
+    --font-display: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
+    --font-body: -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, sans-serif;
     --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'Courier New', monospace;
     --panel:#14181c;
     --panel-2:#1b2026;
@@ -30,33 +32,36 @@
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
+  html{background:#0a0d10;}
   body{
     background:radial-gradient(ellipse at 50% -10%, #1a2128 0%, #0a0d10 60%);
     color:var(--ink);
     font-family:var(--font-display);
     min-height:100vh;
-    padding:10px 8px 12px;
+    padding:calc(10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
+    -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;
   }
+  input{-webkit-user-select:text;user-select:text;}
   .wrap{max-width:600px;margin:0 auto;}
 
   header{margin-bottom:8px;text-align:center;}
-  header .eyebrow{font-family:var(--font-mono);font-size:10px;letter-spacing:.22em;color:var(--teal);text-transform:uppercase;}
+  header .eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.22em;color:var(--teal);text-transform:uppercase;}
   header h1{font-size:19px;font-weight:700;letter-spacing:.03em;margin:2px 0 0;text-transform:uppercase;}
-  header p{margin:1px 0 0;color:var(--ink-dim);font-size:11px;}
+  header p{margin:1px 0 0;color:var(--ink-dim);font-size:12px;}
 
   .card{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 11px;margin-bottom:8px;}
 
-  .clearance-label{font-family:var(--font-mono);font-size:9px;letter-spacing:.16em;color:var(--ink-dim);text-transform:uppercase;margin-bottom:3px;}
-  .clearance-text{font-size:13px;line-height:1.35;}
+  .clearance-label{font-family:var(--font-mono);font-size:11px;letter-spacing:.16em;color:var(--ink-dim);text-transform:uppercase;margin-bottom:3px;}
+  .clearance-text{font-family:var(--font-body);font-size:15px;line-height:1.35;}
   .clearance-text b{color:var(--amber);}
   .clearance-text .atc{display:block;margin-top:5px;padding-top:5px;border-top:1px dashed var(--line);color:var(--teal);font-style:italic;}
 
   .readouts{display:flex;gap:6px;margin-bottom:8px;}
   .readout{flex:1;background:#000;border:1px solid var(--line);border-radius:6px;padding:4px 6px;text-align:center;}
-  .readout .r-label{font-family:var(--font-mono);font-size:8px;color:var(--ink-dim);letter-spacing:.12em;}
-  .readout .r-val{font-family:var(--font-mono);font-size:15px;color:var(--amber);font-weight:700;letter-spacing:.05em;}
+  .readout .r-label{font-family:var(--font-mono);font-size:11px;color:var(--ink-dim);letter-spacing:.12em;}
+  .readout .r-val{font-family:var(--font-mono);font-size:17px;color:var(--amber);font-weight:700;letter-spacing:.05em;}
 
-  .panel-label{font-family:var(--font-mono);font-size:9px;letter-spacing:.16em;color:var(--ink-dim);text-transform:uppercase;margin:0 2px 3px;display:flex;justify-content:space-between;}
+  .panel-label{font-family:var(--font-mono);font-size:11px;letter-spacing:.16em;color:var(--ink-dim);text-transform:uppercase;margin:0 2px 3px;display:flex;justify-content:space-between;}
   .panel-label span.tag{color:var(--teal);}
 
   .instrument-frame{
@@ -82,24 +87,24 @@
 
   .step-panel{min-height:0;}
   .step-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px;}
-  .step-head .step-title{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-dim);font-family:var(--font-mono);}
-  .step-head .step-count{font-size:10px;color:var(--ink-dim);font-family:var(--font-mono);}
-  .step-text{font-size:13px;line-height:1.35;color:var(--ink);}
+  .step-head .step-title{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-dim);font-family:var(--font-mono);}
+  .step-head .step-count{font-size:12px;color:var(--ink-dim);font-family:var(--font-mono);}
+  .step-text{font-family:var(--font-body);font-size:15px;line-height:1.35;color:var(--ink);}
   .step-text.empty{color:var(--ink-dim);font-style:italic;}
 
   .entry-choice{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);display:none;}
   .entry-choice.show{display:block;}
-  .entry-choice .ec-label{font-family:var(--font-mono);font-size:9px;letter-spacing:.12em;color:var(--ink-dim);text-transform:uppercase;margin-bottom:6px;}
+  .entry-choice .ec-label{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;color:var(--ink-dim);text-transform:uppercase;margin-bottom:6px;}
   .ec-btns{display:flex;gap:6px;}
   .ec-btn{
     flex:1;border-radius:7px;border:1px solid var(--line);background:var(--panel-2);
     padding:7px 8px;text-align:left;cursor:pointer;color:var(--ink);
   }
   .ec-btn .ec-name{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;}
-  .ec-btn .ec-sub{font-size:10px;color:var(--ink-dim);margin-top:1px;}
+  .ec-btn .ec-sub{font-size:12px;color:var(--ink-dim);margin-top:1px;}
   .ec-btn.selected{border-color:var(--teal);background:var(--teal-dim);}
   .ec-btn.selected .ec-sub{color:#cdfff9;}
-  .ec-note{margin-top:6px;font-size:11px;color:var(--ink-dim);line-height:1.3;}
+  .ec-note{margin-top:6px;font-size:12px;color:var(--ink-dim);line-height:1.3;}
 
   @media (prefers-reduced-motion: reduce){ * { transition:none !important; } }
 
@@ -112,7 +117,7 @@
   .tab-btn.active{background:var(--teal-dim);border-color:var(--teal);color:#eafffb;}
 
   /* ---------- About Holding: relaxed reading layout ---------- */
-  .about-intro{font-size:14px;line-height:1.6;color:var(--ink-dim);margin-bottom:16px;}
+  .about-intro{font-family:var(--font-body);font-size:15px;line-height:1.6;color:var(--ink-dim);margin-bottom:16px;}
   .acc{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden;background:var(--panel);}
   .acc-head{
     display:flex;justify-content:space-between;align-items:center;gap:10px;
@@ -120,10 +125,10 @@
   }
   .acc-head:hover{background:var(--panel-2);}
   .acc-title{font-size:15px;font-weight:700;letter-spacing:.01em;}
-  .acc-sub{font-size:11px;color:var(--ink-dim);font-family:var(--font-mono);margin-top:2px;}
+  .acc-sub{font-size:12px;color:var(--ink-dim);font-family:var(--font-mono);margin-top:2px;}
   .acc-chevron{font-size:14px;color:var(--teal);transition:transform .2s ease;flex-shrink:0;}
   .acc.open .acc-chevron{transform:rotate(90deg);}
-  .acc-body{display:none;padding:0 16px 18px;font-size:14px;line-height:1.65;}
+  .acc-body{display:none;padding:0 16px 18px;font-family:var(--font-body);font-size:15px;line-height:1.65;}
   .acc.open .acc-body{display:block;}
   .acc-body h4{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin:16px 0 6px;}
   .acc-body h4:first-child{margin-top:0;}
@@ -132,7 +137,7 @@
   .acc-body p{margin:0 0 10px;}
   .acc-body table{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:13px;}
   .acc-body th,.acc-body td{border:1px solid var(--line);padding:7px 8px;text-align:left;}
-  .acc-body th{background:var(--panel-2);color:var(--ink-dim);font-weight:600;font-size:11px;text-transform:uppercase;}
+  .acc-body th{background:var(--panel-2);color:var(--ink-dim);font-weight:600;font-size:12px;text-transform:uppercase;}
   .acc-note{background:#000;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:10px 0;font-size:13px;color:var(--ink-dim);}
   .acc-note b{color:var(--amber);}
 
@@ -148,14 +153,14 @@
     box-shadow: inset 0 0 0 3px #2a2f34, inset 0 0 20px rgba(0,0,0,.6);}
 
   .calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;}
-  .calc-field label{display:block;font-size:11px;color:var(--ink-dim);margin-bottom:3px;}
+  .calc-field label{display:block;font-size:12px;color:var(--ink-dim);margin-bottom:3px;}
   .calc-field input{
     width:100%;background:#000;border:1px solid var(--line);border-radius:6px;color:var(--ink);
     font-family:var(--font-mono);font-size:14px;padding:7px 8px;
   }
   .calc-result{background:#000;border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:10px;text-align:center;}
   .calc-result .cr-val{font-family:var(--font-mono);font-size:26px;font-weight:700;}
-  .calc-result .cr-label{font-size:11px;color:var(--ink-dim);letter-spacing:.1em;text-transform:uppercase;margin-top:3px;}
+  .calc-result .cr-label{font-size:12px;color:var(--ink-dim);letter-spacing:.1em;text-transform:uppercase;margin-top:3px;}
   .calc-result .cr-note{font-size:12px;margin-top:8px;line-height:1.4;}
   .status-good{color:#5fe0a0;}
   .status-warn{color:var(--amber);}
@@ -163,7 +168,7 @@
 
   .sector-diagrams{display:flex;gap:10px;margin:10px 0;}
   .sector-diagram-box{flex:1;text-align:center;}
-  .sector-diagram-caption{font-size:11px;color:var(--ink-dim);margin-top:4px;font-family:var(--font-mono);letter-spacing:.04em;}
+  .sector-diagram-caption{font-size:12px;color:var(--ink-dim);margin-top:4px;font-family:var(--font-mono);letter-spacing:.04em;}
 
   .quiz-q{border-top:1px solid var(--line);padding-top:12px;margin-top:12px;}
   .quiz-q:first-child{border-top:none;padding-top:0;margin-top:0;}
@@ -176,6 +181,70 @@
   .quiz-opt.correct{border-color:#5fe0a0;background:rgba(95,224,160,0.15);}
   .quiz-opt.incorrect{border-color:#ff6b6b;background:rgba(255,107,107,0.15);}
   .quiz-opt:disabled{cursor:default;}
+  /* ---------- quiz-me practice ---------- */
+  .ask{margin-top:2px;}
+  .ask-q{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-dim);margin:14px 0 6px;}
+  .ask-q:first-child{margin-top:0;}
+  .ans-row{display:flex;gap:6px;}
+  .ans{flex:1;font-size:15px;padding:11px 6px;border-radius:8px;}
+  .ans.correct{border-color:#5fe0a0;background:rgba(95,224,160,.18);color:#d8ffe9;}
+  .ans.ok{border-color:var(--amber);background:rgba(255,176,32,.16);}
+  .ans.wrong{border-color:#ff6b6b;background:rgba(255,107,107,.16);}
+  .ans:disabled{opacity:1;cursor:default;}
+  .ans.dim{opacity:.4 !important;}
+  .ans.correct,.ans.wrong,.ans.ok{color:var(--ink);font-weight:700;}
+  .fb{font-family:var(--font-body);font-size:14px;line-height:1.45;margin:7px 0 4px;padding:8px 10px;border-radius:8px;background:#000;border:1px solid var(--line);display:none;}
+  .fb.show{display:block;}
+  .fb b.g{color:#5fe0a0;} .fb b.w{color:#ff6b6b;} .fb b.o{color:var(--amber);}
+  .brief{margin-top:10px;display:none;}
+  .brief.show{display:block;}
+  .brief-grid{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-family:var(--font-body);font-size:14px;background:#000;border:1px solid var(--line);border-radius:8px;padding:10px 12px;}
+  .brief-grid div:nth-child(odd){color:var(--ink-dim);font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding-top:2px;}
+  .statbar{display:flex;gap:6px;margin-bottom:8px;}
+  .stat{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 6px;text-align:center;}
+  .stat .sv{font-family:var(--font-mono);font-size:16px;font-weight:700;color:var(--ink);}
+  .stat .sl{font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;color:var(--ink-dim);text-transform:uppercase;}
+  .hidden{display:none !important;}
+  .linkbtn{background:none;border:none;color:var(--teal);font-family:var(--font-body);font-size:13px;text-transform:none;letter-spacing:0;padding:6px 0;flex:none;cursor:pointer;}
+  .walk{display:none;}
+  .walk.show{display:block;}
+
+  /* ---------- drills ---------- */
+  .drill-menu{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .drill-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:left;cursor:pointer;color:var(--ink);text-transform:none;letter-spacing:0;font-weight:400;}
+  .drill-card .dc-t{font-family:var(--font-display);font-size:18px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;}
+  .drill-card .dc-s{font-family:var(--font-body);font-size:13px;color:var(--ink-dim);margin-top:3px;line-height:1.35;}
+  .drill-card .dc-b{font-family:var(--font-mono);font-size:11px;color:var(--teal);margin-top:6px;letter-spacing:.08em;text-transform:uppercase;}
+  .drill-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+  .drill-head .dh-t{font-size:18px;font-weight:700;text-transform:uppercase;}
+  .drill-head button{flex:none;}
+  .drill-prog{font-family:var(--font-mono);font-size:13px;color:var(--ink-dim);}
+  .drill-q{font-family:var(--font-body);font-size:16px;line-height:1.45;margin-bottom:10px;}
+  .drill-q b{color:var(--amber);}
+  .opt-col{display:flex;flex-direction:column;gap:6px;}
+  .opt-col .ans{text-align:left;padding:11px 12px;font-family:var(--font-body);text-transform:none;letter-spacing:0;font-weight:500;}
+  .mini-hi{max-width:220px;margin:0 auto 10px;background:var(--bezel);border-radius:12px;padding:5px;}
+  .result-big{text-align:center;padding:14px 8px;}
+  .result-big .rb-v{font-family:var(--font-mono);font-size:40px;font-weight:700;color:var(--teal);}
+  .result-big .rb-l{font-family:var(--font-body);color:var(--ink-dim);font-size:14px;margin-top:4px;}
+  .stats-table{width:100%;border-collapse:collapse;font-family:var(--font-body);font-size:14px;}
+  .stats-table td{padding:6px 4px;border-bottom:1px solid var(--line);}
+  .stats-table td:last-child{text-align:right;font-family:var(--font-mono);}
+  .disclaimer{font-family:var(--font-body);font-size:12px;color:var(--ink-dim);text-align:center;margin:18px 8px 4px;line-height:1.4;}
+
+  /* ---------- iPad / wide ---------- */
+  @media (min-width: 820px){
+    body{zoom:1.5;}
+    .wrap{max-width:660px;}
+    .instrument-frame{max-width:420px;}
+  }
+  @media (min-width: 820px) and (orientation: landscape){
+    body{zoom:1.35;}
+    .wrap{max-width:1000px;}
+    .practice-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start;}
+    .tabnav{max-width:640px;margin-left:auto;margin-right:auto;}
+    #tabLearn .learn-col, #tabDrills .drills-col{max-width:720px;margin:0 auto;}
+  }
   .quiz-score{position:sticky;top:0;background:var(--bezel);border:1px solid var(--line);border-radius:8px;
     padding:8px 12px;text-align:center;font-family:var(--font-mono);margin-bottom:12px;}
 </style>
@@ -188,58 +257,111 @@
   </header>
 
   <div class="tabnav">
-    <button class="tab-btn active" id="tabBtnAbout">About Holding</button>
-    <button class="tab-btn" id="tabBtnPractice">Holding Practice</button>
+    <button class="tab-btn active" data-tab="Practice">Practice</button>
+    <button class="tab-btn" data-tab="Drills">Drills</button>
+    <button class="tab-btn" data-tab="Learn">Learn</button>
   </div>
 
-<div id="tabPractice" class="tabpanel" style="display:none;">
-  <div class="card">
-    <div class="clearance-label">Scenario</div>
-    <div class="clearance-text" id="clearanceText"></div>
+<div id="tabPractice" class="tabpanel">
+  <div class="statbar">
+    <div class="stat"><div class="sv" id="stStreak">0</div><div class="sl">Streak</div></div>
+    <div class="stat"><div class="sv" id="stBest">0</div><div class="sl">Best</div></div>
+    <div class="stat"><div class="sv" id="stAcc">—</div><div class="sl">Entry acc.</div></div>
+    <div class="stat"><div class="sv" id="stTotal">0</div><div class="sl">Holds</div></div>
   </div>
-
-  <div class="readouts">
-    <div class="readout"><div class="r-label">HDG</div><div class="r-val" id="hdgReadout">—</div></div>
-    <div class="readout"><div class="r-label">FIX</div><div class="r-val" id="vorReadout">—</div></div>
-    <div class="readout"><div class="r-label">EFC</div><div class="r-val" id="efcReadout">—</div></div>
-  </div>
-
-  <div class="btn-row">
-    <button class="primary" id="btnNew">New Scenario</button>
-  </div>
-
-  <div class="panel-label">Heading Indicator <span class="tag">rotating card</span></div>
-  <div class="instrument-frame">
-    <svg id="hi" viewBox="0 0 400 400"></svg>
-  </div>
-
-  <div class="card step-panel">
-    <div class="step-head">
-      <div class="step-title">Fly the hold</div>
-      <div class="step-count" id="stepCount">Step 0 / 7</div>
+  <div class="practice-grid">
+  <div class="pg-left">
+    <div class="card">
+      <div class="clearance-label">Clearance</div>
+      <div class="clearance-text" id="clearanceText"></div>
     </div>
-    <div class="step-text empty" id="stepText">Press "Next Step" to begin — first, work out the entry yourself.</div>
-
-    <div class="entry-choice" id="entryChoice">
-      <div class="ec-label">How would you like to enter?</div>
-      <div class="ec-btns">
-        <button class="ec-btn" id="ecTextbook"></button>
-        <button class="ec-btn" id="ecAlt"></button>
+    <div class="readouts">
+      <div class="readout"><div class="r-label">HDG</div><div class="r-val" id="hdgReadout">—</div></div>
+      <div class="readout"><div class="r-label">FIX</div><div class="r-val" id="vorReadout">—</div></div>
+      <div class="readout"><div class="r-label">ALT</div><div class="r-val" id="altReadout">—</div></div>
+      <div class="readout"><div class="r-label">EFC</div><div class="r-val" id="efcReadout">—</div></div>
+    </div>
+    <div class="panel-label">Heading Indicator <span class="tag" id="hiTag">present heading</span></div>
+    <div class="instrument-frame">
+      <svg id="hi" viewBox="0 0 400 400" role="img" aria-label="Heading indicator"></svg>
+    </div>
+  </div>
+  <div class="pg-right">
+    <div class="card" id="askCard">
+      <div class="ask">
+        <div class="ask-q">1 · Which entry?</div>
+        <div class="ans-row" id="askEntry">
+          <button class="ans" data-v="Direct">Direct</button>
+          <button class="ans" data-v="Teardrop">Teardrop</button>
+          <button class="ans" data-v="Parallel">Parallel</button>
+        </div>
+        <div class="fb" id="fbEntry"></div>
+        <div id="askMore" class="hidden">
+          <div class="ask-q">2 · Outbound leg?</div>
+          <div class="ans-row" id="askLeg"></div>
+          <div class="fb" id="fbLeg"></div>
+          <div id="askSpeedWrap" class="hidden">
+            <div class="ask-q">3 · Max holding speed?</div>
+            <div class="ans-row" id="askSpeed"></div>
+            <div class="fb" id="fbSpeed"></div>
+          </div>
+        </div>
+        <div class="brief" id="brief">
+          <div class="ask-q">Your briefing</div>
+          <div class="brief-grid" id="briefGrid"></div>
+        </div>
       </div>
-      <div class="ec-note" id="ecNote"></div>
+      <div class="btn-row" style="margin-top:10px;margin-bottom:0;">
+        <button class="ghost" id="btnShow">Show me</button>
+        <button class="primary" id="btnNew">Next Hold ▶</button>
+      </div>
+    </div>
+
+    <div class="walk" id="walk">
+      <div class="card step-panel">
+        <div class="step-head">
+          <div class="step-title">Build &amp; fly the hold</div>
+          <div class="step-count" id="stepCount">Step 0 / 7</div>
+        </div>
+        <div class="step-text empty" id="stepText">Press "Next" to start building the pattern.</div>
+      </div>
+      <div class="btn-row">
+        <button class="ghost" id="btnPrev">◀ Prev</button>
+        <button class="ghost" id="btnPlay">▶ Play</button>
+        <button class="ghost" id="btnNext">Next ▶</button>
+        <button class="ghost" id="btnReset">↺ Reset</button>
+      </div>
     </div>
   </div>
-
-  <div class="btn-row">
-    <button class="ghost" id="btnPrev">◀ Prev</button>
-    <button class="ghost" id="btnPlay">▶ Play</button>
-    <button class="ghost" id="btnNext">Next ▶</button>
-    <button class="ghost" id="btnReset">↺ Reset</button>
   </div>
 </div>
 
-<div id="tabAbout" class="tabpanel">
-  <p class="about-intro">A working reference for holding: why ATC (or you) might ask for it, how to check whether you can afford it, the three entries, timing, wind, speed limits, and the flow to keep it all straight. Tap a section to open it.</p>
+<div id="tabDrills" class="tabpanel" style="display:none;">
+ <div class="drills-col">
+  <div id="drillMenu">
+    <p class="about-intro">Short, focused reps. Each drill is 10 questions and keeps your best score.</p>
+    <div class="drill-menu">
+      <button class="drill-card" data-drill="sprint"><div class="dc-t">Entry Sprint</div><div class="dc-s">10 clearances against the clock. Pick the entry fast.</div><div class="dc-b" id="bestSprint">No best yet</div></button>
+      <button class="drill-card" data-drill="wind"><div class="dc-t">Wind</div><div class="dc-s">Work out the inbound and outbound headings with wind.</div><div class="dc-b" id="bestWind">No best yet</div></button>
+      <button class="drill-card" data-drill="timing"><div class="dc-t">Timing</div><div class="dc-s">Adjust the outbound leg to chase a 1-minute inbound.</div><div class="dc-b" id="bestTiming">No best yet</div></button>
+      <button class="drill-card" data-drill="speed"><div class="dc-t">Speeds &amp; Legs</div><div class="dc-s">Max holding speed and leg length for the altitude.</div><div class="dc-b" id="bestSpeed">No best yet</div></button>
+      <button class="drill-card" data-drill="quiz"><div class="dc-t">Knowledge Check</div><div class="dc-s">Rules, clearances and lost comm, with explanations.</div><div class="dc-b" id="bestQuiz">No best yet</div></button>
+      <button class="drill-card" data-drill="stats"><div class="dc-t">My Stats</div><div class="dc-s">Accuracy by entry type and drill history.</div><div class="dc-b">View</div></button>
+    </div>
+  </div>
+  <div id="drillRun" class="hidden">
+    <div class="drill-head">
+      <div><div class="dh-t" id="drillTitle"></div><div class="drill-prog" id="drillProg"></div></div>
+      <button class="ghost" id="drillQuit">✕ Done</button>
+    </div>
+    <div class="card" id="drillBody"></div>
+  </div>
+ </div>
+</div>
+
+<div id="tabLearn" class="tabpanel" style="display:none;">
+ <div class="learn-col">
+  <p class="about-intro">A working reference for holding: why you hold, whether you can afford it, the three entries, timing, wind, speeds, clearances, and the flow to keep it all straight. Tap a section to open it.</p>
 
   <div class="acc" data-acc="why">
     <div class="acc-head" onclick="toggleAcc(this)">
@@ -303,12 +425,13 @@
       <div class="acc-chevron">▶</div>
     </div>
     <div class="acc-body">
-      <p>Every entry sector is measured by where the outbound course falls relative to your nose as you cross the fix. The three sectors are:</p>
+      <p>As you cross the fix, look at where the <b>outbound course</b> sits relative to your nose (measured clockwise, 0° = straight ahead):</p>
       <ul>
-        <li><b style="color:var(--amber)">Teardrop</b> — outbound course falls between 0°–70° relative to your nose (right turns), or 290°–360° (left turns)</li>
-        <li><b style="color:var(--teal)">Direct</b> — outbound course falls between 70°–250° relative to your nose (right turns), or 110°–290° (left turns)</li>
-        <li><b style="color:#e7e4da">Parallel</b> — outbound course falls between 250°–360° relative to your nose (right turns), or 0°–110° (left turns)</li>
+        <li><b style="color:var(--amber)">Teardrop</b> (70° sector) — outbound is 0°–70° clockwise of your nose with right turns; 290°–360° with left turns.</li>
+        <li><b style="color:var(--teal)">Direct</b> (180° sector) — outbound is 70°–250° with right turns; 110°–290° with left turns.</li>
+        <li><b style="color:#e7e4da">Parallel</b> (110° sector) — outbound is 250°–360° with right turns; 0°–110° with left turns.</li>
       </ul>
+      <p>Within about 5° of a sector boundary, either neighboring entry is generally accepted — this app grades it that way.</p>
       <div class="sector-diagrams">
         <div class="sector-diagram-box">
           <div id="sectorDiagramRight"></div>
@@ -362,7 +485,7 @@
       <div class="acc-chevron">▶</div>
     </div>
     <div class="acc-body">
-      <p>You spend twice as long turning outbound as you spend correcting inbound — two standard-rate turns adding up to roughly two extra minutes of drift. To compensate, triple whatever wind correction angle you're carrying inbound and apply it outbound, crabbed toward the wind.</p>
+      <p>A common technique (FAA Instrument Flying Handbook): you spend twice as long turning outbound as you spend correcting inbound — two standard-rate turns adding up to roughly two extra minutes of drift. To compensate, triple whatever wind correction angle you're carrying inbound and apply it outbound, crabbed toward the wind.</p>
       <div class="calc-grid" style="grid-template-columns:1fr;">
         <div class="calc-field"><label>Inbound wind correction (°)</label><input type="number" id="windInbound" value="10" min="0" max="45"></div>
       </div>
@@ -382,7 +505,7 @@
         <tr><td>6,001' – 14,000' MSL</td><td>230</td></tr>
         <tr><td>Above 14,000' MSL</td><td>265</td></tr>
       </table>
-      <p>A charted hold can restrict this further — printed in parentheses right on the plate, e.g. <b style="color:var(--amber)">(175)</b> — and that number always wins over the standard tiers.</p>
+      <p>Some holds between 6,001' and 14,000' are limited to <b style="color:var(--amber)">210 KIAS</b>, shown by a speed icon on the chart. A charted hold can also show its own limit in parentheses, e.g. <b style="color:var(--amber)">(175)</b>. A charted limit always wins over the standard tiers. If you can't fly the limit (turbulence, for example), tell ATC.</p>
       <p>If you're faster than the limit approaching the fix, start slowing <b>3 minutes out</b> so you cross the fix at or below max holding speed.</p>
     </div>
   </div>
@@ -394,8 +517,8 @@
     </div>
     <div class="acc-body">
       <ul>
-        <li><b>Turn</b> — start the turn (entry or pattern) using whichever direction requires the shallower bank.</li>
-        <li><b>Time</b> — note the time; start your leg timer wings-level outbound, or abeam the station.</li>
+        <li><b>Turn</b> — turn to the entry or outbound heading. All turns while holding are at standard rate (3°/sec), 30° bank, or 25° bank with a flight director — whichever needs the least bank.</li>
+        <li><b>Time</b> — note the time at the fix. Start outbound timing over or abeam the fix, whichever comes later; if you can't tell when you're abeam, start when you roll out outbound.</li>
         <li><b>Twist</b> — set the inbound course on the OBS/HSI.</li>
         <li><b>Throttle</b> — slow to (or maintain) max holding speed.</li>
         <li><b>Talk</b> — report as required.</li>
@@ -411,30 +534,105 @@
     <div class="acc-body">
       <h4>Required Reports</h4>
       <ul>
-        <li>Time and altitude reaching the holding fix / clearance limit, if not radar monitored</li>
-        <li>Leaving the clearance limit</li>
-        <li>Any time your leg length or airspeed changes from what you last told ATC</li>
+        <li>Time and altitude when you reach the holding fix or clearance limit</li>
+        <li>When you leave the holding fix</li>
+        <li>If you can't comply with the maximum holding speed — tell ATC right away</li>
       </ul>
       <h4>Lost Comm</h4>
       <p>If you lose two-way radio while holding, 14 CFR 91.185 says: leave the holding fix at your EFC time. If you were never given one, leave as close as possible to your original ETA. This is exactly why EFC matters even when fuel isn't tight — it's your fallback plan if the radios go quiet.</p>
     </div>
   </div>
 
-  <div class="acc" data-acc="quiz">
+  <div class="acc" data-acc="clearance">
     <div class="acc-head" onclick="toggleAcc(this)">
-      <div><div class="acc-title">Knowledge Check</div><div class="acc-sub" id="quizSub">8 questions</div></div>
+      <div><div class="acc-title">Holding Clearances &amp; Legs</div><div class="acc-sub">What ATC gives you · DME/GPS legs · published holds</div></div>
       <div class="acc-chevron">▶</div>
     </div>
     <div class="acc-body">
-      <div class="quiz-score" id="quizScore">Score: 0 / 8</div>
-      <div id="quizContainer"></div>
+      <h4>Parts of a holding clearance</h4>
+      <p>For a hold that isn't charted, ATC gives you:</p>
+      <ul>
+        <li>The direction of the hold from the fix (N, NE, E, and so on)</li>
+        <li>The holding fix</li>
+        <li>The radial, course, bearing, airway or route you hold on</li>
+        <li>Leg length in miles, if DME or GPS is used</li>
+        <li>Direction of turns, if left turns</li>
+        <li>An expect-further-clearance (EFC) time, and any delay information</li>
+      </ul>
+      <p>If the hold is charted, ATC can simply say <b style="color:var(--amber)">"hold as published"</b> — fly the pattern exactly as drawn on the chart, including its turn direction, leg length and any charted speed limit.</p>
+      <h4>Hold direction vs. the course</h4>
+      <p>"Hold <b>northeast</b> on the <b>045° radial</b>" puts the pattern on the northeast side of the fix. You fly outbound on 045° and inbound on <b style="color:var(--teal)">225°</b>. For a GPS fix the clearance may give the course or bearing <i>to</i> the fix instead — that number is your inbound course.</p>
+      <h4>Distance (DME or GPS) legs</h4>
+      <p>When ATC or the chart gives a leg length in miles — "4-mile legs" — fly the outbound leg until you're that far from the fix (or the charted DME), instead of timing it. The inbound leg is whatever it takes to get back.</p>
+      <h4>Holding in lieu of procedure turn</h4>
+      <p>A charted hold at the start of an approach can serve as the course reversal. Fly the entry and one circuit unless ATC says otherwise, then continue the approach. Per 14 CFR 91.175(j), don't fly the course reversal when the segment is marked NoPT, when you're radar vectored to the final approach course, or when you're on a timed approach from a holding fix — unless ATC clears you to.</p>
     </div>
   </div>
+
+  <p class="disclaimer">Hold Trainer is a training aid only — not for navigation or flight planning. Figures follow the FAA AIM 5-3-8 and 14 CFR 91.185 at the time of writing; always defer to current official guidance, your instructor, and ATC.</p>
+ </div>
 </div>
 
 </div>
 
 <script>
+// ============================================================
+// native bridge (Capacitor) + saved progress
+// ============================================================
+const STORE_KEY = 'holdtrainer_v1';
+const Native = (() => {
+  const cap = window.Capacitor;
+  const isApp = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
+  const P = (isApp && cap.Plugins) || {};
+  const safe = (fn) => { try{ const r = fn(); if(r && r.catch) r.catch(()=>{}); }catch(e){} };
+  return {
+    isApp,
+    tap(){ if(P.Haptics) safe(() => P.Haptics.impact({ style: 'LIGHT' })); },
+    wrong(){ if(P.Haptics) safe(() => P.Haptics.notification({ type: 'ERROR' })); },
+    success(){ if(P.Haptics) safe(() => P.Haptics.notification({ type: 'SUCCESS' })); },
+    warn(){ if(P.Haptics) safe(() => P.Haptics.notification({ type: 'WARNING' })); },
+    statusBar(){ if(P.StatusBar) safe(() => P.StatusBar.setStyle({ style: 'DARK' })); },
+    backup(json){ if(P.Preferences) safe(() => P.Preferences.set({ key: STORE_KEY, value: json })); },
+    async restore(){
+      if(!P.Preferences) return null;
+      try{ const r = await P.Preferences.get({ key: STORE_KEY }); return r && r.value; }catch(e){ return null; }
+    }
+  };
+})();
+const blankStore = () => ({
+  practice:{total:0, streak:0, best:0, entryN:0, entryC:0,
+    byType:{Direct:{n:0,c:0},Teardrop:{n:0,c:0},Parallel:{n:0,c:0}}, legN:0, legC:0, spdN:0, spdC:0},
+  drills:{}
+});
+let memStore = null;
+function loadStore(){
+  if(memStore) return memStore;
+  let d = null;
+  try{ d = JSON.parse(localStorage.getItem(STORE_KEY)); }catch(e){}
+  memStore = Object.assign(blankStore(), d||{});
+  memStore.practice = Object.assign(blankStore().practice, memStore.practice||{});
+  return memStore;
+}
+function saveStore(){
+  const json = JSON.stringify(memStore);
+  try{ localStorage.setItem(STORE_KEY, json); }catch(e){}
+  Native.backup(json);
+}
+(async () => {
+  Native.statusBar();
+  let local = null;
+  try{ local = localStorage.getItem(STORE_KEY); }catch(e){}
+  if(!local){
+    const saved = await Native.restore();
+    if(saved){
+      try{ localStorage.setItem(STORE_KEY, saved); }catch(e){}
+      memStore = null; loadStore();
+      if(typeof renderStatbar==='function') renderStatbar();
+      if(typeof renderDrillBests==='function') renderDrillBests();
+    }
+  }
+})();
+
 // ============================================================
 // geometry helpers
 // ============================================================
@@ -525,7 +723,9 @@ function computeEntry(scenario){
   else if(nearest===d70) alt = (type==='Teardrop') ? 'Direct' : 'Teardrop';
   else alt = (type==='Parallel') ? 'Direct' : 'Parallel';
   if(alt===type) alt = type==='Direct' ? 'Teardrop' : 'Direct'; // safety fallback
-  return {type, delta, alt};
+  // within 5° of a sector boundary the neighboring entry is also accepted
+  const close = nearest <= 5;
+  return {type, delta, alt, close, boundaryDist: nearest};
 }
 
 function entryBlurb(type, s){
@@ -559,19 +759,15 @@ function computeEFC(minAhead){
 function fixLabel(s){ return s.fixType==='VOR' ? `${s.ident} VOR` : `${s.ident} fix`; }
 function atcFixPhrase(s){ return s.fixType==='VOR' ? `the ${s.ident} VOR` : s.ident; }
 function givenPhrase(s){
-  return s.fixType==='VOR' ? `${pad3(s.radial)}° radial` : `${pad3(s.Ci)}° bearing to the station`;
+  return s.fixType==='VOR' ? `${pad3(s.radial)}° radial` : `${pad3(s.Ci)}° inbound course`;
 }
 
 let scenario=null, stepIndex=-1, prevStepIndex=-1, playTimer=null;
 let flying=false, flyDistance=0, flyLastTs=null, flyRAF=null;
 
 // Weighted entry-type selection: pick the radial/turn direction first, then
-// choose a present heading that lands the aircraft in a specific entry
-// sector — 25% Direct, 75% split between Teardrop and Parallel — rather
-// than letting a fully random heading fall wherever it happens to.
-const TEARDROP_DELTAS = [10,20,30,40,50,60];
-const DIRECT_DELTAS   = [80,90,100,110,120,130,140,150,160,170,180,190,200,210,220,230,240];
-const PARALLEL_DELTAS = [260,270,280,290,300,310,320,330,340,350];
+// choose a present heading that lands in a chosen sector — 25% Direct, 75%
+// split between Teardrop and Parallel (the ones people get wrong).
 function pickWeightedEntryType(){
   const r = Math.random();
   if(r < 0.25) return 'Direct';
@@ -579,26 +775,40 @@ function pickWeightedEntryType(){
 }
 function pickFrom(arr){ return arr[randInt(0,arr.length-1)]; }
 function headingForEntry(Co, turnDir, targetType){
-  const pool = targetType==='Direct' ? DIRECT_DELTAS : targetType==='Teardrop' ? TEARDROP_DELTAS : PARALLEL_DELTAS;
-  const delta = pickFrom(pool);
+  const range = targetType==='Direct' ? [71,249] : targetType==='Teardrop' ? [1,69] : [251,359];
+  const delta = randInt(range[0], range[1]);
   return turnDir==='R' ? norm360(Co-delta) : norm360(Co+delta);
 }
+const LEG_NM = [4,5,6,8,10];
+function maxSpeedFor(s){
+  if(s.speedIcon) return 210;
+  return s.alt<=6000 ? 200 : s.alt<=14000 ? 230 : 265;
+}
+function legAnswer(s){ return s.legNM ? `${s.legNM} NM` : (s.alt>14000 ? '1.5 min' : '1 min'); }
+function legText(s){ return s.legNM ? `${s.legNM}-mile legs (fly outbound to ${s.legNM} NM from the fix)` : (s.alt>14000 ? '1.5 minutes (above 14,000\')' : '1 minute'); }
+const fmtAlt = a => a.toLocaleString('en-US');
 
 function newScenario(){
   stopFlying();
-  const radial = randStep10();
-  const turnDir = Math.random()<0.5 ? 'L':'R';
+  const radial = randInt(0,71)*5;
+  const turnDir = Math.random()<0.7 ? 'R':'L';
   const Co = radial, Ci=(radial+180)%360;
   const targetType = pickWeightedEntryType();
   const heading = headingForEntry(Co, turnDir, targetType);
   const fixType = Math.random()<0.5 ? 'VOR' : 'GPS';
   const ident = fixType==='VOR' ? IDENTS[randInt(0,IDENTS.length-1)] : GPS_FIXES[randInt(0,GPS_FIXES.length-1)];
   const efc = computeEFC(randInt(8,25));
-  scenario = {heading, radial, turnDir, ident, fixType, efc, Co, Ci, quadrant:quadrantName(radial), chosenEntry:null};
+  const r = Math.random();
+  const alt = r<0.3 ? randInt(3,6)*1000 : r<0.8 ? randInt(7,14)*1000 : randInt(15,17)*1000;
+  const legNM = (fixType==='GPS' ? Math.random()<0.45 : Math.random()<0.2) ? pickFrom(LEG_NM) : 0;
+  const speedIcon = alt>6000 && alt<=14000 && Math.random()<0.15;
+  scenario = {heading, radial, turnDir, ident, fixType, efc, Co, Ci, alt, legNM, speedIcon,
+    quadrant:quadrantName(radial), chosenEntry:null, answers:{}};
   scenario.rt = buildRacetrackOff(radial, turnDir, 0); // true world frame
   scenario.entry = computeEntry(scenario);
   stepIndex=-1; prevStepIndex=-1;
   stopPlay();
+  resetAsk();
   render();
 }
 
@@ -607,13 +817,13 @@ function buildSteps(s){
   const tw = s.turnDir==='R' ? 'RIGHT' : 'LEFT';
   const fl = fixLabel(s), gp = givenPhrase(s);
   return [
-    `ENTRY: textbook ${s.entry.type.toUpperCase()}. Here's the complete pattern — it sits on the ${s.quadrant} side of the ${fl}, on the ${gp}. Choose how you'd actually like to enter it below. Rule of thumb: your first turn at the fix should always swing you toward the cardinal direction you were cleared to hold. In this case you are cleared to hold ${s.quadrant}, so your first turn should be approximately ${s.quadrant}.`,
+    `ENTRY: ${s.entry.type.toUpperCase()}. The pattern sits on the ${s.quadrant} side of the ${fl}, on the ${gp}. Rule of thumb: your first turn at the fix swings you toward the side you were cleared to hold — here, roughly ${s.quadrant}.`,
     `Trace your inbound track from present position up to the ${fl}, then circle the fix — that's your pivot point.`,
     `Inbound leg (chevron shows direction of flight into the fix) — course ${pad3(s.Ci)}°.`,
     `At the fix, turn ${tw}. This establishes which side of the course line the whole pattern sits on.`,
-    `Outbound leg (chevron shows direction of flight away from the fix) — heading ${pad3(s.Co)}°, flown for about 1 minute.`,
+    `Outbound leg (chevron shows direction of flight away from the fix) — course ${pad3(s.Co)}°, ${legText(s)}.`,
     `Turn ${tw} again to roll out on the inbound course, ${pad3(s.Ci)}°, and re-cross the fix.`,
-    `Watch it fly: rotating card on the heading indicator, pattern held steady at center. Expect further clearance at ${s.efc}Z.`
+    `Watch it fly the ${(s.chosenEntry||s.entry.type).toLowerCase()} entry (dashed line) and then the hold. Max ${maxSpeedFor(s)} KIAS. Expect further clearance at ${s.efc}Z.`
   ];
 }
 
@@ -635,14 +845,14 @@ function midpoint(a,b){ return {x:(a.x+b.x)/2, y:(a.y+b.y)/2}; }
 function renderClearance(s){
   const gp = givenPhrase(s);
   document.getElementById('clearanceText').innerHTML =
-    `Present heading <b>${pad3(s.heading)}°</b>, direct to <b>${atcFixPhrase(s)}</b>.
-     <span class="atc">"Hold ${s.quadrant} of ${atcFixPhrase(s)} on the ${gp}.
-     ${s.turnDir==='R'?'Right':'Left'} turns. Expect further clearance at ${s.efc} Zulu."</span>`;
+    `Present heading <b>${pad3(s.heading)}°</b>, direct to <b>${atcFixPhrase(s)}</b>, level at <b>${fmtAlt(s.alt)}</b>.
+     <span class="atc">"Hold ${s.quadrant} of ${atcFixPhrase(s)} on the ${gp}${s.legNM?`, ${s.legNM}-mile legs`:''}${s.turnDir==='L'?', left turns':''}. Expect further clearance at ${s.efc} Zulu."</span>${s.speedIcon?'<span style="display:block;margin-top:5px;color:var(--ink-dim);font-size:13px;">Charted hold — 210 KIAS speed icon.</span>':''}`;
 }
 function updateReadouts(headingForDisplay){
   document.getElementById('hdgReadout').textContent = pad3(Math.round(headingForDisplay))+'°';
   document.getElementById('vorReadout').textContent = scenario.ident;
   document.getElementById('efcReadout').textContent = scenario.efc+'Z';
+  document.getElementById('altReadout').textContent = (scenario.alt/1000).toFixed(0)+'K';
 }
 
 // ============================================================
@@ -760,6 +970,14 @@ function renderHIStatic(){
     + circuitPiece(planePos, heading, HI_ANCHOR, stepIndex, 'hi')
     + (stepIndex>=1 ? planeAtAnchor(HI_ANCHOR) : '');
   if(stepIndex>prevStepIndex) animateActive('hi-active');
+  document.getElementById('hiTag').textContent = stepIndex<0 ? 'present heading' : 'pattern';
+}
+function entryTrailMarkup(plan, fix, heading, anchor){
+  if(!plan) return '';
+  const pts=[];
+  plan.entrySegs.forEach(seg=>{ const n = seg.kind==='turn' ? 24 : 1; for(let i=0;i<=n;i++) pts.push(evalSegment(seg, i/n).pos); });
+  const S = pt => worldToScreen(pt, fix, heading, anchor);
+  return `<path d="${ptsToPath(pts.map(S))}" fill="none" stroke="#e7e4da" stroke-width="2" stroke-dasharray="4,5" stroke-opacity="0.7"/>`;
 }
 function renderHIFlying(planePos, heading){
   const svg = document.getElementById('hi');
@@ -768,38 +986,9 @@ function renderHIFlying(planePos, heading){
   svg.innerHTML = hiBezelAndTicks(heading)
     + anchorMarkup(HI_ANCHOR, '#e7e4da')
     + ghostTrack(scenario.rt, fix, heading, HI_ANCHOR, 0.9, 3.2, true)
+    + entryTrailMarkup(flightPlan, fix, heading, HI_ANCHOR)
     + planeAtAnchor(planeScreenPos);
 }
-
-// ============================================================
-// entry-choice UI (step 0 only)
-// ============================================================
-function renderEntryChoice(){
-  const box = document.getElementById('entryChoice');
-  if(!scenario || stepIndex!==0){ box.classList.remove('show'); return; }
-  box.classList.add('show');
-  const e = scenario.entry;
-  const tbBtn = document.getElementById('ecTextbook');
-  const altBtn = document.getElementById('ecAlt');
-  tbBtn.innerHTML = `<div class="ec-name">${e.type}</div><div class="ec-sub">Textbook, by the book</div>`;
-  altBtn.innerHTML = `<div class="ec-name">${e.alt}</div><div class="ec-sub">Practical alternative</div>`;
-  tbBtn.classList.toggle('selected', scenario.chosenEntry===e.type);
-  altBtn.classList.toggle('selected', scenario.chosenEntry===e.alt);
-  const note = document.getElementById('ecNote');
-  if(!scenario.chosenEntry){
-    note.textContent = 'The FAA test wants the exact sector. In practice either works as long as you stay on (or close to) the protected side of the pattern — pick one.';
-  } else if(scenario.chosenEntry===e.type){
-    note.textContent = `Good — ${e.type} is the textbook-correct entry for this heading.`;
-  } else {
-    note.textContent = `${e.alt} isn't the textbook answer here, but it's the neighboring sector and stays close to protected airspace — an acceptable real-world call.`;
-  }
-}
-document.getElementById('ecTextbook').addEventListener('click', ()=>{
-  if(!scenario) return; scenario.chosenEntry = scenario.entry.type; renderEntryChoice();
-});
-document.getElementById('ecAlt').addEventListener('click', ()=>{
-  if(!scenario) return; scenario.chosenEntry = scenario.entry.alt; renderEntryChoice();
-});
 
 // ============================================================
 // main render (static/step mode)
@@ -809,14 +998,13 @@ function render(){
   renderClearance(scenario);
   updateReadouts(scenario.heading);
   renderHIStatic();
-  renderEntryChoice();
   prevStepIndex = stepIndex;
 
   const steps = buildSteps(scenario);
   const stepTextEl = document.getElementById('stepText');
   const stepCountEl = document.getElementById('stepCount');
   if(stepIndex<0){
-    stepTextEl.textContent = 'Press "Next Step" to begin — first, work out the entry yourself.';
+    stepTextEl.textContent = 'Press "Next" to start building the pattern.';
     stepTextEl.classList.add('empty');
   } else {
     stepTextEl.textContent = steps[stepIndex];
@@ -862,69 +1050,136 @@ function evalSequence(segments, s){
 }
 function segLen(seg){ return seg.kind==='straight' ? Math.hypot(seg.to.x-seg.from.x, seg.to.y-seg.from.y) : seg.r*toRad(seg.sweep); }
 
+// ---- entry geometry ----
+// Frame helpers: lateral = distance from the inbound course line, positive
+// on the holding side; along = distance along the inbound course, negative
+// before reaching the fix.
+function courseFrame(s){
+  const u = dir0(s.Ci);
+  const n = s.turnDir==='R' ? rotCW(u) : rotCCW(u);
+  const fix = s.rt.fix;
+  return {
+    lat: p => { const d=sub(p,fix); return d.x*n.x + d.y*n.y; },
+    along: p => { const d=sub(p,fix); return d.x*u.x + d.y*u.y; },
+    n
+  };
+}
+function mkTurn(startPos, headingA, turnDir, sweep, r){
+  const seg = {kind:'turn', startPos, headingA:norm360(headingA), turnDir, r:r||TR, sweep};
+  seg.len = segLen(seg);
+  return seg;
+}
+function mkStraight(from, heading, length){
+  const seg = {kind:'straight', from, to:add(from, scale(dir0(heading), length)), heading:norm360(heading)};
+  seg.len = Math.max(0, length);
+  return seg;
+}
+const segEnd = seg => evalSegment(seg, 1);
+// Gets the aircraft from (pos, heading) onto the inbound course, rolled out
+// on Ci before the fix, by turning in direction Tf. Tries a proper intercept
+// (45/30/20° cut); otherwise a single turn sized to roll out on the course;
+// otherwise turns to proceed direct to the fix. Returns {segs, direct}.
+function rejoinInbound(s, pos, heading, Tf){
+  const F = courseFrame(s), D = s.turnDir, Ci = s.Ci;
+  const side = (Tf===D) ? 1 : -1;            // +1: coming from the holding side
+  const L0 = F.lat(pos);
+  for(const cut of [45,30,20]){
+    const I = norm360(Ci - side*cut*(D==='R'?1:-1));
+    const a1 = mkTurn(pos, heading, Tf, turnSweepAmount(heading, I, Tf));
+    if(a1.sweep > 300) continue;
+    const p1 = segEnd(a1).pos;
+    const probe = mkTurn({x:0,y:0}, I, Tf, cut);            // lateral change of the roll-out
+    const pe = segEnd(probe).pos;
+    const dLatRoll = pe.x*F.n.x + pe.y*F.n.y;
+    const di = dir0(I), latRate = di.x*F.n.x + di.y*F.n.y;
+    const d = -(F.lat(p1) + dLatRoll) / latRate;
+    if(!(d >= LEG*0.12)) continue;
+    const st = mkStraight(p1, I, d);
+    const a2 = mkTurn(st.to, I, Tf, cut);
+    const p2 = segEnd(a2).pos;
+    if(F.along(p2) > -LEG*0.25) continue;
+    return {segs:[a1, st, a2, mkStraight(p2, Ci, -F.along(p2))], direct:false};
+  }
+  // single sized turn straight onto the course
+  const sweep = turnSweepAmount(heading, Ci, Tf);
+  const unit = segEnd(mkTurn({x:0,y:0}, heading, Tf, sweep, 1)).pos;
+  const k = unit.x*F.n.x + unit.y*F.n.y;
+  const r = Math.abs(k) > 1e-6 ? -L0/k : -1;
+  if(r >= TR*0.6 && r <= TR*2.2){
+    const a = mkTurn(pos, heading, Tf, sweep, r);
+    const p2 = segEnd(a).pos;
+    if(F.along(p2) < -LEG*0.25) return {segs:[a, mkStraight(p2, Ci, -F.along(p2))], direct:false};
+  }
+  // proceed direct to the fix
+  const fix = s.rt.fix;
+  let best = null;
+  // signed error between the bearing to the fix and the current heading
+  const errAt = sw => {
+    const e = segEnd(mkTurn(pos, heading, Tf, sw));
+    const v = sub(fix, e.pos);
+    const brg = norm360(Math.atan2(v.x, -v.y)*180/Math.PI);
+    return {err: ((brg - e.heading + 540) % 360) - 180, dist: Math.hypot(v.x,v.y)};
+  };
+  let prevE = errAt(0);
+  for(let sw=1; sw<=330 && !best; sw+=1){
+    const cur = errAt(sw);
+    if(Math.sign(cur.err) !== Math.sign(prevE.err) && Math.abs(cur.err - prevE.err) < 90 && cur.dist > LEG*0.3){
+      let lo = sw-1, hi = sw;                       // bisect the zero crossing
+      for(let k=0;k<30;k++){ const mid=(lo+hi)/2; const m=errAt(mid); if(Math.sign(m.err)===Math.sign(prevE.err)) lo=mid; else hi=mid; }
+      const a = mkTurn(pos, heading, Tf, hi);
+      const e = segEnd(a); const v = sub(fix, e.pos);
+      best = {a, brg: norm360(Math.atan2(v.x,-v.y)*180/Math.PI), dist: Math.hypot(v.x,v.y)};
+    }
+    prevE = cur;
+  }
+  if(!best) return {segs:[mkStraight(pos, heading, 0)], direct:true};
+  return {segs:[best.a, mkStraight(segEnd(best.a).pos, best.brg, best.dist)], direct:true};
+}
+// After arriving at the fix on some heading other than Ci (a "direct to
+// the fix" return), fly one lap: turn in the hold direction to outbound,
+// fly the leg, and roll out on the inbound course.
+function lapFromFix(s, headingAtFix){
+  const D = s.turnDir, fix = s.rt.fix;
+  const t = mkTurn(fix, headingAtFix, D, turnSweepAmount(headingAtFix, s.Co, D));
+  const o = mkStraight(segEnd(t).pos, s.Co, LEG);
+  const back = rejoinInbound(s, o.to, s.Co, D);
+  return [t, o, ...back.segs];
+}
+
 // builds the entry-specific maneuver that gets the aircraft established in
-// the hold, starting from crossing the fix on the present heading.
+// the hold, starting from crossing the fix on the present heading. Always
+// starts with the first turn at the fix (the demo relies on segs[0]).
 function buildEntrySegments(scenario, entryType){
   const fix = scenario.rt.fix;
-  const H = scenario.heading, D = scenario.turnDir, Co = scenario.Co, Ci = scenario.Ci;
-  const segs=[];
+  const H = scenario.heading, D = scenario.turnDir, Co = scenario.Co;
+  const Dopp = D==='R' ? 'L' : 'R';
+  const shortest = target => norm360(target-H) <= norm360(H-target) ? 'R' : 'L';
+  let first, legHeading, Tf;
   if(entryType==='Direct'){
-    // Turn straight onto outbound — shortest way round, so a present
-    // heading near the far edge of the Direct sector doesn't produce an
-    // oversized swing. Then fly one clean lap in to rejoin the fix, which
-    // hands off seamlessly into the standard repeating loop.
-    const cw = norm360(Co-H), ccw = norm360(H-Co);
-    const t1dir = cw<=ccw ? 'R' : 'L';
-    const t1sweep = Math.min(cw,ccw);
-    const t1 = {kind:'turn', startPos:fix, headingA:H, turnDir:t1dir, r:TR, sweep:t1sweep};
-    segs.push(t1);
-    const t1End = evalSegment({...t1, len:0}, 1).pos;
-    const leg1End = add(t1End, scale(dir0(Co), LEG));
-    segs.push({kind:'straight', from:t1End, to:leg1End, heading:Co});
-    const t2sweep = turnSweepAmount(Co, Ci, D);
-    const t2 = {kind:'turn', startPos:leg1End, headingA:Co, turnDir:D, r:TR, sweep:t2sweep};
-    segs.push(t2);
-    const t2End = evalSegment({...t2, len:0}, 1).pos;
-    segs.push({kind:'straight', from:t2End, to:fix, heading:Ci});
+    // AIM 5-3-8: cross the fix and turn in the direction of the hold.
+    first = mkTurn(fix, H, D, turnSweepAmount(H, Co, D));
+    legHeading = Co; Tf = D;
   } else if(entryType==='Teardrop'){
-    // LARS: Left turns Add, Right turns Subtract, from the outbound course.
+    // 30° toward the holding side of outbound (right turns subtract, left add).
     const Ct = D==='R' ? norm360(Co-30) : norm360(Co+30);
-    // Smooth (but small) turn onto the teardrop heading — shortest way
-    // round, so it never spins most of the way around the fix.
-    const cw = norm360(Ct-H), ccw = norm360(H-Ct);
-    const t1dir = cw<=ccw ? 'R' : 'L';
-    const t1sweep = Math.min(cw,ccw);
-    const t1 = {kind:'turn', startPos:fix, headingA:H, turnDir:t1dir, r:TR, sweep:t1sweep};
-    segs.push(t1);
-    const t1End = evalSegment({...t1, len:0}, 1).pos;
-    const leg1End = add(t1End, scale(dir0(Ct), LEG));
-    segs.push({kind:'straight', from:t1End, to:leg1End, heading:Ct});
-    const t2sweep = turnSweepAmount(Ct, Ci, D);
-    const t2 = {kind:'turn', startPos:leg1End, headingA:Ct, turnDir:D, r:TR, sweep:t2sweep};
-    segs.push(t2);
-    const t2End = evalSegment({...t2, len:0}, 1).pos;
-    segs.push({kind:'straight', from:t2End, to:fix, heading:Ci});
-  } else { // Parallel — turn straight to outbound, fly it, then turn opposite
-           // the hold's own turn direction back toward the fix.
-    const Dopp = D==='R' ? 'L' : 'R';
-    const cw = norm360(Co-H), ccw = norm360(H-Co);
-    const t1dir = cw<=ccw ? 'R' : 'L';           // shortest way onto outbound
-    const t1sweep = Math.min(cw,ccw);
-    const t1 = {kind:'turn', startPos:fix, headingA:H, turnDir:t1dir, r:TR, sweep:t1sweep};
-    segs.push(t1);
-    const t1End = evalSegment({...t1, len:0}, 1).pos;
-    const leg1End = add(t1End, scale(dir0(Co), LEG));
-    segs.push({kind:'straight', from:t1End, to:leg1End, heading:Co});
-    // Reciprocal headings are always 180° apart in either rotational
-    // direction, so this sweep lands exactly on Ci with no heading jump.
-    const t2sweep = turnSweepAmount(Co, Ci, Dopp);
-    const t2 = {kind:'turn', startPos:leg1End, headingA:Co, turnDir:Dopp, r:TR, sweep:t2sweep};
-    segs.push(t2);
-    const t2End = evalSegment({...t2, len:0}, 1).pos;
-    segs.push({kind:'straight', from:t2End, to:fix, heading:Ci});
+    const dir = shortest(Ct);
+    first = mkTurn(fix, H, dir, turnSweepAmount(H, Ct, dir));
+    legHeading = Ct; Tf = D;
+  } else {
+    // Parallel: turn to the outbound heading on the non-holding side, then
+    // turn toward the holding side (more than 180°) to intercept or return.
+    const dir = shortest(Co);
+    first = mkTurn(fix, H, dir, turnSweepAmount(H, Co, dir));
+    legHeading = Co; Tf = Dopp;
   }
-  segs.forEach(seg=>{ seg.len = segLen(seg); });
-  return segs;
+  const leg = mkStraight(segEnd(first).pos, legHeading, LEG);
+  const back = rejoinInbound(scenario, leg.to, legHeading, Tf);
+  let segs = [first, leg, ...back.segs];
+  if(back.direct){
+    const last = segs[segs.length-1];
+    segs = segs.concat(lapFromFix(scenario, last.heading));
+  }
+  return segs.filter((seg,i)=> i===0 || seg.len > 1e-6);
 }
 function buildFlightPlan(scenario){
   const entryType = scenario.chosenEntry || scenario.entry.type;
@@ -972,6 +1227,7 @@ function flyStep(ts){
   flyRAF = requestAnimationFrame(flyStep);
 }
 function startFlying(){
+  document.getElementById('hiTag').textContent = 'flying';
   flying=true; flyDistance=0; flyLastTs=null;
   flightPlan = buildFlightPlan(scenario);
   setControlsDisabled(true);
@@ -1024,18 +1280,15 @@ document.getElementById('btnPlay').addEventListener('click', ()=>{
 // ============================================================
 // TAB SWITCHING
 // ============================================================
-document.getElementById('tabBtnPractice').addEventListener('click', ()=>{
-  document.getElementById('tabPractice').style.display='';
-  document.getElementById('tabAbout').style.display='none';
-  document.getElementById('tabBtnPractice').classList.add('active');
-  document.getElementById('tabBtnAbout').classList.remove('active');
-});
-document.getElementById('tabBtnAbout').addEventListener('click', ()=>{
-  document.getElementById('tabPractice').style.display='none';
-  document.getElementById('tabAbout').style.display='';
-  document.getElementById('tabBtnAbout').classList.add('active');
-  document.getElementById('tabBtnPractice').classList.remove('active');
-});
+function showTab(name){
+  ['Practice','Drills','Learn'].forEach(t=>{
+    document.getElementById('tab'+t).style.display = t===name ? '' : 'none';
+  });
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===name));
+  if(name!=='Practice' && flying) stopFlying();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click', ()=>{ Native.tap(); showTab(b.dataset.tab); }));
 
 // ============================================================
 // ACCORDION
@@ -1246,7 +1499,7 @@ function demoCaption(step){
   const Ct = demoTurnDir==='R' ? norm360(DEMO_CO-30) : norm360(DEMO_CO+30);
   const capsMain = [
     'Imagine this is the fix.',
-    `Start your drawing from the ${pad3(DEMO_CO)}° radial and draw your inbound course all the way through the fix, stopping at the ${pad3(DEMO_CI)}° bearing. This is your inbound leg. (For a GPS bearing hold, take the reciprocal of the given bearing first - to get a "radial" to have a starting place for your drawing.)`,
+    `Start your drawing from the ${pad3(DEMO_CO)}° radial and draw your inbound course all the way through the fix, stopping at the ${pad3(DEMO_CI)}° bearing. This is your inbound leg. (For a GPS hold given as an inbound course, take the reciprocal first to get the outbound side as your starting place.)`,
     `Once you hit the fix, you make a ${tw} turn — as cleared.`,
     `Outbound leg: 1 minute (1.5 minutes above 14,000'), standard — or as cleared by ATC.`,
     `Turn ${tw} again to roll out on the inbound course.`,
@@ -1400,6 +1653,7 @@ function demoPlayStep(ts){
     + anchorMarkup(worldToScreen(fix,fix,state.heading,HI_ANCHOR), '#e7e4da')
     + courseLineMarkup(demoScenario.rt, fix, state.heading, HI_ANCHOR)
     + ghostTrack(demoScenario.rt, fix, state.heading, HI_ANCHOR, 0.9, 3.2, true)
+    + entryTrailMarkup(demoFlightPlan, fix, state.heading, HI_ANCHOR)
     + planeAtAnchor(planeScreenPos);
   demoRAF = requestAnimationFrame(demoPlayStep);
 }
@@ -1464,43 +1718,388 @@ document.getElementById('sectorDiagramRight').innerHTML = entryDiagramSVG(true);
 document.getElementById('sectorDiagramLeft').innerHTML = entryDiagramSVG(false);
 
 // ============================================================
-// KNOWLEDGE CHECK
+// PRACTICE: quiz-me flow (entry → leg → speed → briefing)
 // ============================================================
-const QUIZ = [
-  {q:'Which of these is a pilot-initiated reason to hold, rather than ATC-initiated?', opts:['Runway closure','Briefing passengers or crew','Busy arrival bank','Contaminated runway'], a:1},
-  {q:'What does the "B" in the B-A-R fuel check stand for?', opts:['Bingo fuel','Burn from the holding fix to your landing point','Backup reserve','Base fuel load'], a:1},
-  {q:'It\'s a right-turn hold, and the outbound course falls just 30° off your present heading as you cross the fix. Which entry is this?', opts:['Direct','Teardrop','Parallel'], a:1},
-  {q:'Standard hold legs at or below 14,000\' MSL are timed to:', opts:['30 seconds','1 minute','1.5 minutes','2 minutes'], a:1},
-  {q:'Your inbound wind correction is 12°. What outbound correction should you fly?', opts:['12°','24°','36°','6°'], a:2},
-  {q:'Maximum holding speed from 6,001\'–14,000\' MSL is:', opts:['200 KIAS','230 KIAS','250 KIAS','265 KIAS'], a:1},
-  {q:'Which of the Five T\'s means setting the inbound course on the OBS/HSI?', opts:['Turn','Time','Twist','Throttle'], a:2},
-  {q:'You lose two-way radio while holding and were given an EFC time. Per 14 CFR 91.185, you should:', opts:['Continue holding indefinitely','Leave the fix immediately','Leave the holding fix at the EFC time','Squawk 7600 and land at the nearest airport'], a:2},
-];
-let quizScore = 0;
-const quizAnswered = new Array(QUIZ.length).fill(false);
-function buildQuiz(){
-  const c = document.getElementById('quizContainer');
-  c.innerHTML = QUIZ.map((item,qi)=>`
-    <div class="quiz-q">
-      <p>${qi+1}. ${item.q}</p>
-      ${item.opts.map((opt,oi)=>`<button class="quiz-opt" onclick="answerQuiz(${qi},${oi},this)">${opt}</button>`).join('')}
-    </div>
-  `).join('');
+const $ = id => document.getElementById(id);
+const turnWord = d => d==='R' ? 'right' : 'left';
+function relOutbound(s){ return norm360(s.Co - s.heading); }   // clockwise from the nose
+function sectorExplain(s){
+  const rel = relOutbound(s);
+  const R = s.turnDir==='R';
+  const bands = R ? 'Teardrop 0–70°, Direct 70–250°, Parallel 250–360°' : 'Parallel 0–110°, Direct 110–290°, Teardrop 290–360°';
+  return `Outbound ${pad3(s.Co)}° is <b>${rel}°</b> clockwise of your ${pad3(s.heading)}° heading. With ${turnWord(s.turnDir)} turns: ${bands}.`;
 }
-function answerQuiz(qi, oi, btn){
-  if(quizAnswered[qi]) return;
-  quizAnswered[qi] = true;
-  const correct = QUIZ[qi].a;
-  const buttons = btn.parentElement.querySelectorAll('.quiz-opt');
-  buttons.forEach((b,i)=>{
+function firstHeadingText(s, type){
+  const tw = turnWord(s.turnDir);
+  if(type==='Direct') return `Turn ${tw} to ${pad3(s.Co)}°`;
+  if(type==='Teardrop'){ const Ct = s.turnDir==='R' ? norm360(s.Co-30) : norm360(s.Co+30); return `${pad3(Ct)}° (outbound ${s.turnDir==='R'?'−':'+'}30°), then turn ${tw} to intercept`; }
+  return `${pad3(s.Co)}° on the non-holding side, then turn ${s.turnDir==='R'?'left':'right'} (more than 180°) back to the course`;
+}
+function renderStatbar(){
+  const P = loadStore().practice;
+  $('stStreak').textContent = P.streak;
+  $('stBest').textContent = P.best;
+  $('stAcc').textContent = P.entryN ? Math.round(100*P.entryC/P.entryN)+'%' : '—';
+  $('stTotal').textContent = P.total;
+}
+function setBtns(rowId, values){
+  $(rowId).innerHTML = values.map(v=>`<button class="ans" data-v="${v}">${v}</button>`).join('');
+}
+function markRow(rowId, chosen, correct, okVal){
+  $(rowId).querySelectorAll('.ans').forEach(b=>{
     b.disabled = true;
-    if(i===correct) b.classList.add('correct');
-    else if(i===oi) b.classList.add('incorrect');
+    const v = b.dataset.v;
+    if(v===correct) b.classList.add('correct');
+    else if(v===chosen && v===okVal) b.classList.add('ok');
+    else if(v===chosen) b.classList.add('wrong');
+    else b.classList.add('dim');
   });
-  if(oi===correct) quizScore++;
-  document.getElementById('quizScore').textContent = `Score: ${quizScore} / ${QUIZ.length}`;
 }
-buildQuiz();
+function showFb(id, html){ const el=$(id); el.innerHTML = html; el.classList.add('show'); }
+function resetAsk(){
+  if(!scenario) return;
+  ['askEntry'].forEach(r=>$(r).querySelectorAll('.ans').forEach(b=>{ b.disabled=false; b.className='ans'; }));
+  ['fbEntry','fbLeg','fbSpeed'].forEach(id=>{ $(id).classList.remove('show'); $(id).innerHTML=''; });
+  $('askMore').classList.add('hidden'); $('askSpeedWrap').classList.add('hidden');
+  $('brief').classList.remove('show');
+  $('walk').classList.remove('show');
+  $('btnShow').textContent = 'Skip · Show me';
+  scenario.answers = {}; scenario.scored = false;
+}
+$('askEntry').addEventListener('click', e=>{
+  const b = e.target.closest('.ans'); if(!b || b.disabled || !scenario) return;
+  const s = scenario, chosen = b.dataset.v, E = s.entry;
+  let grade;
+  if(chosen===E.type) grade='correct';
+  else if(E.close && chosen===E.alt) grade='ok';
+  else grade='wrong';
+  s.answers.entry = grade;
+  s.chosenEntry = grade==='wrong' ? E.type : chosen;
+  markRow('askEntry', chosen, E.type, E.close ? E.alt : null);
+  const head = grade==='correct' ? `<b class="g">Correct — ${E.type}.</b>` :
+               grade==='ok' ? `<b class="o">Acceptable.</b> Textbook is ${E.type}, but you're within ${E.boundaryDist}° of the boundary, so ${chosen} works too.` :
+               `<b class="w">Not quite — it's ${E.type}.</b>`;
+  showFb('fbEntry', `${head} ${sectorExplain(s)}`);
+  grade==='wrong' ? Native.wrong() : Native.tap();
+  const P = loadStore().practice; const okish = grade!=='wrong';
+  P.entryN++; if(okish) P.entryC++;
+  P.byType[E.type].n++; if(okish) P.byType[E.type].c++;
+  saveStore(); renderStatbar();
+  const legOpts = s.legNM ? ['1 min','1.5 min',`${s.legNM} NM`] : ['1 min','1.5 min','2 min'];
+  setBtns('askLeg', legOpts);
+  $('askMore').classList.remove('hidden');
+  $('btnShow').textContent = 'Show me';
+});
+$('askLeg').addEventListener('click', e=>{
+  const b = e.target.closest('.ans'); if(!b || b.disabled) return;
+  const s = scenario, correct = legAnswer(s), ok = b.dataset.v===correct;
+  s.answers.leg = ok;
+  markRow('askLeg', b.dataset.v, correct);
+  const why = s.legNM ? `ATC assigned ${s.legNM}-mile legs, so fly distance, not time.` :
+    s.alt>14000 ? `Above 14,000' MSL the inbound leg is 1.5 minutes, so start with a 1.5-minute outbound.` :
+    `At or below 14,000' MSL the inbound leg is 1 minute, so start with a 1-minute outbound.`;
+  showFb('fbLeg', `${ok?'<b class="g">Correct.</b>':`<b class="w">It's ${correct}.</b>`} ${why}`);
+  ok ? Native.tap() : Native.wrong();
+  const P = loadStore().practice; P.legN++; if(ok) P.legC++; saveStore();
+  setBtns('askSpeed', (s.speedIcon ? [200,210,230,265] : [200,230,265]).map(String));
+  $('askSpeedWrap').classList.remove('hidden');
+});
+$('askSpeed').addEventListener('click', e=>{
+  const b = e.target.closest('.ans'); if(!b || b.disabled) return;
+  const s = scenario, correct = String(maxSpeedFor(s)), ok = b.dataset.v===correct;
+  s.answers.speed = ok;
+  markRow('askSpeed', b.dataset.v, correct);
+  const why = s.speedIcon ? `The charted 210 KIAS icon overrides the 230 KIAS standard at ${fmtAlt(s.alt)}'.` :
+    s.alt<=6000 ? `MHA to 6,000' MSL: 200 KIAS.` : s.alt<=14000 ? `6,001'–14,000' MSL: 230 KIAS.` : `Above 14,000' MSL: 265 KIAS.`;
+  showFb('fbSpeed', `${ok?'<b class="g">Correct.</b>':`<b class="w">It's ${correct} KIAS.</b>`} ${why}`);
+  const P = loadStore().practice;
+  P.spdN++; if(ok) P.spdC++;
+  const allGood = s.answers.entry!=='wrong' && s.answers.leg && ok;
+  P.total++;
+  if(allGood){ P.streak++; P.best = Math.max(P.best, P.streak); Native.success(); } else { P.streak = 0; Native.wrong(); }
+  s.scored = true;
+  saveStore(); renderStatbar();
+  showBrief();
+});
+function showBrief(){
+  const s = scenario, type = s.chosenEntry || s.entry.type;
+  const rows = [
+    ['Entry', type + (type!==s.entry.type ? ` (textbook ${s.entry.type})` : '')],
+    ['First heading', firstHeadingText(s, type)],
+    ['Outbound', `${pad3(s.Co)}° · ${legAnswer(s)}`],
+    ['Inbound', `${pad3(s.Ci)}° to ${s.ident}`],
+    ['Turns', s.turnDir==='R' ? 'Right (standard)' : 'Left (non-standard)'],
+    ['Max speed', `${maxSpeedFor(s)} KIAS`],
+    ['EFC', `${s.efc}Z — your lost-comm departure time`],
+  ];
+  $('briefGrid').innerHTML = rows.map(r=>`<div>${r[0]}</div><div>${r[1]}</div>`).join('');
+  $('brief').classList.add('show');
+}
+$('btnShow').addEventListener('click', ()=>{
+  if(!scenario) return;
+  Native.tap();
+  if(!scenario.chosenEntry) scenario.chosenEntry = scenario.entry.type;
+  showBrief();
+  $('walk').classList.add('show');
+  if(stepIndex<0){ stepIndex=0; render(); }
+  $('walk').scrollIntoView({behavior:'smooth', block:'nearest'});
+});
+
+// ============================================================
+// DRILLS
+// ============================================================
+const shuffle = a => { const b=a.slice(); for(let i=b.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [b[i],b[j]]=[b[j],b[i]]; } return b; };
+const fmtSec = t => `${Math.floor(t/60)}:${pad2(Math.round(t%60))}`;
+function uniqueOpts(correct, candidates){
+  const out=[correct];
+  for(const c of candidates){ if(out.length>=4) break; if(!out.includes(c)) out.push(c); }
+  return shuffle(out);
+}
+
+function sprintQ(){
+  const radial = randInt(0,71)*5, turnDir = Math.random()<0.7?'R':'L';
+  const Co = radial, Ci = (radial+180)%360;
+  const heading = headingForEntry(Co, turnDir, pickWeightedEntryType());
+  const fixType = Math.random()<0.5?'VOR':'GPS';
+  const ident = fixType==='VOR' ? pickFrom(IDENTS) : pickFrom(GPS_FIXES);
+  const s = {heading, radial, turnDir, Co, Ci, fixType, ident, quadrant:quadrantName(radial)};
+  s.entry = computeEntry(s);
+  const svg = `<div class="mini-hi"><svg viewBox="0 0 400 400">${hiBezelAndTicks(heading)}${planeAtAnchor(HI_ANCHOR)}</svg></div>`;
+  return {
+    html: `${svg}<div class="drill-q">Heading <b>${pad3(heading)}°</b>. "Hold ${s.quadrant} of ${atcFixPhrase(s)} on the ${givenPhrase(s)}${turnDir==='L'?', left turns':''}."</div>`,
+    opts: ['Direct','Teardrop','Parallel'], correct: s.entry.type, accept: s.entry.close ? [s.entry.alt] : [],
+    explain: sectorExplain(s)
+  };
+}
+function windQ(){
+  const Ci = randInt(0,35)*10, Co = (Ci+180)%360;
+  let rel, ws, tas, w;
+  do{
+    rel = (Math.random()<0.5?1:-1) * randInt(25,155);
+    ws = randInt(2,7)*5; tas = pickFrom([90,100,110,120,140]);
+    w = Math.round(Math.asin(ws*Math.sin(toRad(rel))/tas)*180/Math.PI);
+  } while(Math.abs(w) < 3 || Math.abs(w) > 15);
+  const windDir = norm360(Ci + rel);
+  const xw = Math.round(Math.abs(ws*Math.sin(toRad(rel))));
+  const side = w>0 ? 'right' : 'left';
+  const fmtH = h => pad3(norm360(h))+'°';
+  if(Math.random()<0.5){
+    const correct = fmtH(Ci + w);
+    return {
+      html: `<div class="drill-q">Inbound course <b>${pad3(Ci)}°</b>. Wind <b>${pad3(windDir)}° at ${ws} kt</b>, <b>${tas} KTAS</b>. What heading holds the inbound course?</div>`,
+      opts: uniqueOpts(correct, [fmtH(Ci - w), fmtH(Ci + 2*w), fmtH(Ci + Math.round(w/2) + (Math.abs(w)<4?Math.sign(w)*5:0)), fmtH(Ci - 2*w)]),
+      correct,
+      explain: `Crosswind ≈ ${xw} kt. WCA ≈ ${xw} ÷ ${tas} × 60 ≈ ${Math.abs(w)}°, crabbed into the wind (${side}): ${correct}.`
+    };
+  }
+  const correct = fmtH(Co - 3*w);
+  return {
+    html: `<div class="drill-q">Inbound course <b>${pad3(Ci)}°</b>. You're holding <b>${fmtH(Ci+w)}</b> inbound (${Math.abs(w)}° ${side} crab). Using the triple-the-correction technique, what heading do you fly <b>outbound</b>?</div>`,
+    opts: uniqueOpts(correct, [fmtH(Co + 3*w), fmtH(Co - w), fmtH(Co - 2*w), fmtH(Co + w)]),
+    correct,
+    explain: `Outbound the wind is on the other side, so crab the opposite way — still into the wind — and triple it: ${Math.abs(w)}° × 3 = ${Math.abs(3*w)}° → ${correct}.`
+  };
+}
+function timingQ(){
+  const high = Math.random()<0.2, target = high ? 90 : 60;
+  const t0 = high ? pickFrom([80,90,100]) : pickFrom([50,55,60,65,70,75]);
+  let diff; do{ diff = (Math.random()<0.5?1:-1)*pickFrom([5,10,15,20,25]); } while(t0 + diff < 20);
+  const ti = target - diff;              // inbound time flown
+  const next = t0 + diff;
+  const correct = fmtSec(next);
+  return {
+    html: `<div class="drill-q">${high?"Holding at 16,000'. ":''}Last outbound leg: <b>${fmtSec(t0)}</b>. The inbound leg took <b>${fmtSec(ti)}</b>. How long should the next outbound leg be?</div>`,
+    opts: uniqueOpts(correct, [fmtSec(Math.max(10,t0 - diff)), fmtSec(t0), fmtSec(next + (diff>0?5:-5)), fmtSec(target)]),
+    correct,
+    explain: `Target inbound is ${fmtSec(target)}. Inbound was ${Math.abs(diff)} s ${diff>0?'short':'long'}, so ${diff>0?'add':'subtract'} ${Math.abs(diff)} s ${diff>0?'to':'from'} the outbound: ${fmtSec(t0)} ${diff>0?'+':'−'} ${Math.abs(diff)} s = ${correct}.`
+  };
+}
+function speedQ(){
+  const r = Math.random();
+  const alt = r<0.3 ? randInt(3,6)*1000 : r<0.75 ? randInt(7,14)*1000 : randInt(15,24)*1000;
+  if(Math.random()<0.65){
+    const icon = alt>6000 && alt<=14000 && Math.random()<0.25;
+    const charted = !icon && Math.random()<0.12;
+    const correct = charted ? '175 KIAS' : icon ? '210 KIAS' : (alt<=6000 ? '200 KIAS' : alt<=14000 ? '230 KIAS' : '265 KIAS');
+    const opts = ['200 KIAS','230 KIAS','265 KIAS']; if(icon) opts.splice(1,0,'210 KIAS'); if(charted) opts.unshift('175 KIAS');
+    return {
+      html: `<div class="drill-q">Holding at <b>${fmtAlt(alt)}' MSL</b>${icon?' on a hold charted with the 210 KIAS speed icon':''}${charted?' on a charted hold showing <b>(175)</b>':''}. Maximum holding speed?</div>`,
+      opts, correct,
+      explain: charted ? 'A speed printed on the chart overrides the standard tiers.' : icon ? 'The 210 KIAS icon limits holds between 6,001\' and 14,000\'.' :
+        `Tiers: MHA–6,000' 200 KIAS · 6,001'–14,000' 230 KIAS · above 14,000' 265 KIAS.`
+    };
+  }
+  const correct = alt>14000 ? '1.5 min' : '1 min';
+  return {
+    html: `<div class="drill-q">Holding at <b>${fmtAlt(alt)}' MSL</b> with no leg length assigned. What should the <b>inbound</b> leg take?</div>`,
+    opts: ['30 sec','1 min','1.5 min','2 min'], correct,
+    explain: `Inbound legs are 1 minute at or below 14,000' MSL and 1.5 minutes above.`
+  };
+}
+
+const QUIZ_BANK = [
+  {q:'Maximum holding speed from MHA to 6,000\' MSL (civil aircraft)?', o:['200 KIAS','210 KIAS','230 KIAS','250 KIAS'], a:0, e:'AIM 5-3-8: MHA–6,000\' MSL is 200 KIAS.'},
+  {q:'Maximum holding speed from 6,001\' to 14,000\' MSL?', o:['200 KIAS','230 KIAS','250 KIAS','265 KIAS'], a:1, e:'230 KIAS, unless a 210 KIAS icon or other charted speed applies.'},
+  {q:'Maximum holding speed above 14,000\' MSL?', o:['230 KIAS','250 KIAS','265 KIAS','280 KIAS'], a:2, e:'Above 14,000\' MSL the standard maximum is 265 KIAS.'},
+  {q:'A hold between 6,001\' and 14,000\' is charted with a speed-restriction icon. What is the maximum speed?', o:['175 KIAS','200 KIAS','210 KIAS','230 KIAS'], a:2, e:'The icon marks a non-standard 210 KIAS maximum.'},
+  {q:'A charted hold shows (175) next to it. You\'re at 8,000\'. Max speed?', o:['175 KIAS','200 KIAS','210 KIAS','230 KIAS'], a:0, e:'A charted speed restriction overrides the standard tiers.'},
+  {q:'When should you start slowing to holding speed?', o:['Within 3 minutes of the holding fix','Within 1 minute of the fix','Only after crossing the fix','10 NM from the fix'], a:0, e:'Start the speed reduction when 3 minutes or less from the fix, so you cross at or below max holding speed.'},
+  {q:'Standard inbound leg time at or below 14,000\' MSL?', o:['30 seconds','1 minute','1.5 minutes','2 minutes'], a:1, e:'1 minute at or below 14,000\' MSL; 1.5 minutes above.'},
+  {q:'Standard inbound leg time above 14,000\' MSL?', o:['1 minute','1.5 minutes','2 minutes','3 minutes'], a:1, e:'Above 14,000\' MSL the inbound leg is 1.5 minutes.'},
+  {q:'When does outbound leg timing begin?', o:['Over or abeam the fix, whichever occurs later','When you cross the fix inbound','When you start the turn outbound','Halfway through the outbound turn'], a:0, e:'AIM: over/abeam the fix, whichever is later. If abeam can\'t be determined, start when the turn to outbound is complete.'},
+  {q:'Bank for turns during entry and while holding?', o:['Standard rate, 30°, or 25° with a flight director — whichever needs the least bank','Always 30° of bank','Always standard rate, even if it needs 40° of bank','15° of bank'], a:0, e:'Use whichever of 3°/sec, 30° bank, or 25° bank (with a flight director) requires the least bank angle.'},
+  {q:'What turn direction is "standard" for a holding pattern?', o:['Right turns','Left turns','Toward the wind','Whichever is shorter'], a:0, e:'Standard patterns use right turns. ATC only states the turn direction when it\'s left (non-standard).'},
+  {q:'Which is NOT one of the elements in a clearance for an uncharted hold?', o:['Maximum holding speed','Direction of the hold from the fix','Expect further clearance time','Leg length if DME/GPS is used'], a:0, e:'ATC gives direction, fix, radial/course, leg length (if DME/GPS), turn direction if left, and an EFC. Speed limits come from the AIM or the chart.'},
+  {q:'"Hold northeast of the VOR on the 045° radial." What is the inbound course?', o:['045°','225°','135°','315°'], a:1, e:'The pattern is on the 045° radial (NE side). Outbound 045°, inbound the reciprocal: 225°.'},
+  {q:'"Hold south on the 180° radial, left turns." Inbound course and turn direction?', o:['360°, left turns','180°, left turns','360°, right turns','180°, right turns'], a:0, e:'Inbound is the reciprocal of the 180° radial — 360° — with the left turns ATC assigned.'},
+  {q:'ATC assigns "5-mile legs" on a GPS hold. How long is the outbound leg?', o:['Until 5 NM from the fix','5 minutes','1 minute','Until 5 NM past the inbound turn'], a:0, e:'With distance legs, fly outbound until you reach the assigned distance from the fix, rather than timing it.'},
+  {q:'Right-turn hold. As you cross the fix, the outbound course is 40° clockwise of your nose. Which entry?', o:['Teardrop','Direct','Parallel'], a:0, e:'Right turns: 0–70° is the teardrop sector.'},
+  {q:'Right-turn hold. The outbound course is 300° clockwise of your nose (60° to your left). Which entry?', o:['Parallel','Teardrop','Direct'], a:0, e:'Right turns: 250–360° is the parallel sector.'},
+  {q:'Left-turn hold. The outbound course is 40° clockwise of your nose. Which entry?', o:['Parallel','Teardrop','Direct'], a:0, e:'Left turns mirror right turns: 0–110° is the parallel sector.'},
+  {q:'Right-turn hold. The outbound course is 180° from your nose (you\'re flying the inbound course). Which entry?', o:['Direct','Teardrop','Parallel'], a:0, e:'You\'re arriving on the inbound course — cross the fix and turn right to outbound. That\'s the direct sector (70–250°).'},
+  {q:'How wide are the three entry sectors?', o:['Direct 180°, Parallel 110°, Teardrop 70°','Each 120°','Direct 180°, Parallel 70°, Teardrop 110°','Direct 90°, Parallel 135°, Teardrop 135°'], a:0, e:'Direct 180°, parallel 110°, teardrop 70° — measured from the 70° line through the fix.'},
+  {q:'On a direct entry, which way do you turn after crossing the fix?', o:['In the direction of the hold','Whichever way is shorter','Away from the holding side','Toward the non-holding side first'], a:0, e:'Turn in the holding direction (right for a standard hold) and follow the pattern. A shortcut the other way puts you on the unprotected side.'},
+  {q:'Right-turn hold, outbound course 180°. What teardrop heading?', o:['150°','210°','180°','120°'], a:0, e:'Teardrop: up to 30° toward the holding side. Right turns subtract (180° − 30° = 150°); left turns add.'},
+  {q:'Left-turn hold, outbound course 090°. What teardrop heading?', o:['120°','060°','090°','150°'], a:0, e:'Left turns add 30°: 090° + 30° = 120°.'},
+  {q:'On a parallel entry, after flying outbound about a minute, you turn:', o:['Toward the holding side, through more than 180°, to intercept or return to the fix','In the holding direction, 180°','Away from the holding side, 90°','Directly to the outbound course again'], a:0, e:'Parallel: fly outbound on the non-holding side, then turn toward the holding side (more than 180°) to intercept the inbound course or return to the fix.'},
+  {q:'Inbound wind correction is 6° left. What outbound correction does the triple technique give?', o:['18° right','18° left','6° right','12° right'], a:0, e:'Triple it and crab into the wind, which is now on the other side: 18° right.'},
+  {q:'The inbound leg took 1:15 at 9,000\'. Your last outbound was 1:00. Next outbound?', o:['0:45','1:15','1:00','1:30'], a:0, e:'Inbound was 15 s long, so shorten the outbound by 15 s: 0:45.'},
+  {q:'The inbound leg took 0:40 at 7,000\'. Your last outbound was 1:00. Next outbound?', o:['1:20','0:40','1:00','0:20'], a:0, e:'Inbound was 20 s short, so add 20 s to the outbound: 1:20.'},
+  {q:'You lose two-way radio communication while holding with an EFC time. Under 14 CFR 91.185 you:', o:['Leave the holding fix at the EFC time','Leave the fix immediately','Hold until fuel reaches reserve','Climb to the MEA and continue holding'], a:0, e:'When the clearance limit isn\'t where the approach begins, leave it at the EFC time (or, if none was received, upon arrival) and proceed to a fix from which an approach begins.'},
+  {q:'Why does ATC give an EFC time?', o:['For planning, and as the lost-comm time to leave the hold','It\'s the time the approach must be finished','It\'s when fuel reserves must be declared','It\'s the time to begin descent to MDA'], a:0, e:'The EFC tells you how long to expect to hold, and it\'s the time to leave the hold if you lose communication.'},
+  {q:'Which report is required whether or not you\'re in radar contact?', o:['Time and altitude reaching a holding fix','Each time you cross the fix inbound','Every 5 minutes in the hold','Each change of heading'], a:0, e:'AIM 5-3-3: report time and altitude reaching a holding fix or clearance limit, and when leaving it.'},
+  {q:'Turbulence means you can\'t stay at or below max holding speed. What should you do?', o:['Advise ATC immediately','Nothing — turbulence speed always applies','Leave the hold','Widen the pattern without telling anyone'], a:0, e:'If you can\'t comply with the maximum holding speed, advise ATC right away.'},
+  {q:'What does the "A" in the B-A-R fuel check stand for?', o:['Alternate fuel','Approach fuel','Altitude reserve','Average burn'], a:0, e:'B-A-R: Burn to destination, Alternate fuel, Reserve.'},
+  {q:'Fuel on board 90 min. Burn 15, alternate 25, reserve 45. How long can you hold?', o:['5 minutes','45 minutes','30 minutes','No time at all'], a:0, e:'90 − (15 + 25 + 45) = 5 minutes. That\'s very tight — tell ATC early.'},
+  {q:'Which of the Five T\'s means setting the inbound course on the OBS or HSI?', o:['Twist','Turn','Time','Throttle'], a:0, e:'Turn, Time, Twist (set the course), Throttle, Talk.'},
+  {q:'"Minimum fuel" tells ATC that:', o:['You can accept little or no delay, but it isn\'t an emergency yet','You are declaring an emergency','You need priority handling immediately','You will land at the nearest airport'], a:0, e:'Minimum fuel is an advisory: any undue delay could create an emergency. Declare an emergency if fuel becomes critical.'},
+  {q:'When should you NOT fly a hold-in-lieu-of-procedure-turn on an approach (unless ATC clears it)?', o:['When the route is marked NoPT','Whenever you\'re above the MEA','When the hold has right turns','When it\'s IMC'], a:0, e:'14 CFR 91.175(j): no course reversal when the route is marked NoPT, when radar vectored to final, or on a timed approach from a holding fix — unless cleared.'},
+  {q:'ATC says "hold as published." You should:', o:['Fly the hold exactly as charted','Use right turns and 1-minute legs regardless of the chart','Ask ATC for the radial','Use the reciprocal of the charted course'], a:0, e:'"As published" means fly the charted pattern — its course, turns, leg length and any speed restriction.'},
+  {q:'A GPS hold is cleared on the "070° inbound course." Where is the holding pattern?', o:['West of the fix','East of the fix','North of the fix','South of the fix'], a:0, e:'Inbound on 070° means flying east-northeast toward the fix, so the pattern lies on the west side.'},
+];
+function quizQ(item){
+  const order = shuffle(item.o.map((t,i)=>i));
+  return {
+    html:`<div class="drill-q">${item.q}</div>`,
+    opts: order.map(i=>item.o[i]), correct: item.o[item.a], explain: item.e, vertical:true
+  };
+}
+
+const DRILLS = {
+  sprint:{title:'Entry Sprint', timed:true, make:()=>Array.from({length:10}, sprintQ)},
+  wind:{title:'Wind', make:()=>Array.from({length:10}, windQ)},
+  timing:{title:'Timing', make:()=>Array.from({length:10}, timingQ)},
+  speed:{title:'Speeds & Legs', make:()=>Array.from({length:10}, speedQ)},
+  quiz:{title:'Knowledge Check', make:()=>shuffle(QUIZ_BANK).slice(0,10).map(quizQ)},
+};
+let run = null;
+function renderDrillBests(){
+  const D = loadStore().drills;
+  const label = k => { const d = D[k]; if(!d || !d.runs) return 'No best yet';
+    return k==='sprint' ? `Best ${d.best}/10 · ${fmtSec(d.bestTime)}` : `Best ${d.best}/10 · ${d.runs} run${d.runs>1?'s':''}`; };
+  $('bestSprint').textContent = label('sprint'); $('bestWind').textContent = label('wind');
+  $('bestTiming').textContent = label('timing'); $('bestSpeed').textContent = label('speed'); $('bestQuiz').textContent = label('quiz');
+}
+function startDrill(key){
+  Native.tap();
+  if(key==='stats'){ showStats(); return; }
+  const def = DRILLS[key];
+  run = {key, def, qs:def.make(), i:0, score:0, t0:performance.now(), answered:false, timer:null};
+  $('drillMenu').classList.add('hidden'); $('drillRun').classList.remove('hidden');
+  $('drillTitle').textContent = def.title;
+  if(def.timed) run.timer = setInterval(updateProg, 250);
+  showDrillQ();
+}
+function updateProg(){
+  if(!run || !run.qs) return;
+  const t = (performance.now()-run.t0)/1000;
+  $('drillProg').textContent = `Question ${Math.min(run.i+1,10)} of 10 · Score ${run.score}` + (run.def.timed ? ` · ${fmtSec(t)}` : '');
+}
+function showDrillQ(){
+  const q = run.qs[run.i]; run.answered = false;
+  const vertical = q.vertical || q.opts.some(o=>o.length>12);
+  $('drillBody').innerHTML = `${q.html}
+    <div class="${vertical?'opt-col':'ans-row'}" id="drillOpts">${q.opts.map(o=>`<button class="ans" data-v="${o.replace(/"/g,'&quot;')}">${o}</button>`).join('')}</div>
+    <div class="fb" id="drillFb"></div>
+    <div class="btn-row hidden" id="drillNextRow" style="margin-top:10px;margin-bottom:0;"><button class="primary" id="drillNext">${run.i<9?'Next ▶':'See results'}</button></div>`;
+  updateProg();
+  $('drillOpts').addEventListener('click', e=>{
+    const b = e.target.closest('.ans'); if(!b || run.answered) return;
+    run.answered = true;
+    const v = b.dataset.v, ok = v===q.correct || (q.accept||[]).includes(v);
+    if(ok) run.score++;
+    $('drillOpts').querySelectorAll('.ans').forEach(x=>{
+      x.disabled = true;
+      if(x.dataset.v===q.correct) x.classList.add('correct');
+      else if(x===b) x.classList.add(ok?'ok':'wrong'); else x.classList.add('dim');
+    });
+    ok ? Native.tap() : Native.wrong();
+    const fb = $('drillFb');
+    fb.innerHTML = `${ok ? (v===q.correct?'<b class="g">Correct.</b>':`<b class="o">Accepted</b> — within 5° of the boundary; textbook is ${q.correct}.`) : `<b class="w">Answer: ${q.correct}.</b>`} ${q.explain}`;
+    fb.classList.add('show');
+    updateProg();
+    if(run.def.timed && ok){ setTimeout(()=>{ if(run && run.answered) nextDrillQ(); }, 650); }
+    else $('drillNextRow').classList.remove('hidden');
+  });
+  const nx = $('drillNext'); nx.addEventListener('click', nextDrillQ);
+}
+function nextDrillQ(){
+  if(!run) return;
+  Native.tap();
+  run.i++;
+  if(run.i < run.qs.length){ showDrillQ(); return; }
+  finishDrill();
+}
+function finishDrill(){
+  const t = (performance.now()-run.t0)/1000;
+  if(run.timer){ clearInterval(run.timer); run.timer=null; }
+  const store = loadStore(); const d = store.drills[run.key] || {runs:0, best:0, bestTime:null, total:0, correct:0};
+  d.runs++; d.total += 10; d.correct += run.score;
+  let newBest = false;
+  if(run.key==='sprint'){
+    if(run.score > d.best || (run.score===d.best && (d.bestTime==null || t < d.bestTime))){ d.best = run.score; d.bestTime = Math.round(t); newBest = true; }
+  } else if(run.score > d.best){ d.best = run.score; newBest = true; }
+  store.drills[run.key] = d; saveStore(); renderDrillBests();
+  newBest ? Native.success() : Native.tap();
+  $('drillProg').textContent = 'Finished';
+  $('drillBody').innerHTML = `<div class="result-big"><div class="rb-v">${run.score}/10</div>
+    <div class="rb-l">${run.def.timed ? `in ${fmtSec(t)} · ` : ''}${newBest ? 'New personal best!' : `Best: ${d.best}/10${run.key==='sprint'&&d.bestTime!=null?' in '+fmtSec(d.bestTime):''}`}</div></div>
+    <div class="btn-row" style="margin-bottom:0;"><button class="ghost" id="drillMenuBtn">All drills</button><button class="primary" id="drillAgain">Go again</button></div>`;
+  const key = run.key;
+  $('drillAgain').addEventListener('click', ()=>startDrill(key));
+  $('drillMenuBtn').addEventListener('click', quitDrill);
+}
+function quitDrill(){
+  if(run && run.timer) clearInterval(run.timer);
+  run = null;
+  $('drillRun').classList.add('hidden'); $('drillMenu').classList.remove('hidden');
+  window.scrollTo(0,0);
+}
+function showStats(){
+  run = {key:'stats', def:{title:'My Stats'}, qs:null};
+  $('drillMenu').classList.add('hidden'); $('drillRun').classList.remove('hidden');
+  $('drillTitle').textContent = 'My Stats'; $('drillProg').textContent = '';
+  const S = loadStore(), P = S.practice;
+  const pct = (c,n) => n ? `${Math.round(100*c/n)}% (${c}/${n})` : '—';
+  const rows = [
+    ['Holds briefed', P.total], ['Current streak', P.streak], ['Best streak', P.best],
+    ['Entry accuracy', pct(P.entryC, P.entryN)],
+    ['· Direct', pct(P.byType.Direct.c, P.byType.Direct.n)],
+    ['· Teardrop', pct(P.byType.Teardrop.c, P.byType.Teardrop.n)],
+    ['· Parallel', pct(P.byType.Parallel.c, P.byType.Parallel.n)],
+    ['Leg length', pct(P.legC, P.legN)], ['Holding speed', pct(P.spdC, P.spdN)],
+  ];
+  Object.keys(DRILLS).forEach(k=>{ const d = S.drills[k]; rows.push([DRILLS[k].title, d ? `${pct(d.correct, d.total)} · best ${d.best}/10` : '—']); });
+  $('drillBody').innerHTML = `<table class="stats-table">${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>
+    <div class="btn-row" style="margin-top:12px;margin-bottom:0;"><button class="ghost" id="statsReset">Reset all stats</button></div>`;
+  $('statsReset').addEventListener('click', ()=>{
+    if(!confirm('Reset all stats and best scores?')) return;
+    memStore = blankStore(); saveStore(); renderStatbar(); renderDrillBests(); showStats();
+  });
+}
+document.querySelectorAll('.drill-card').forEach(b=>b.addEventListener('click', ()=>startDrill(b.dataset.drill)));
+$('drillQuit').addEventListener('click', ()=>{ Native.tap(); quitDrill(); });
+renderStatbar(); renderDrillBests();
 
 newScenario();
 </script>

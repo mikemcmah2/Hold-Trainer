@@ -1,5 +1,5 @@
 {
-  "name": "Hold Trainer — VOR & GPS Holding Pattern Practice",
+  "name": "Hold Trainer — IFR Holding Pattern Practice",
   "short_name": "Hold Trainer",
   "description": "A rotating-card heading indicator holding-pattern trainer with an About Holding reference and step-by-step entry builder.",
   "start_url": "./index.html",
